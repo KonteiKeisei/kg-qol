@@ -1,0 +1,87 @@
+<div class="kg-rr">
+  <section class="kg-rr-who" aria-label="Who rolls">
+    <header class="kg-rr-heading">
+      <h2>Who rolls</h2>
+      <span>{{kgActorCount}}</span>
+    </header>
+    <div class="kg-rr-picker"></div>
+    <ol class="actor-list kg-rr-actors">
+      {{#each entries as |entry i|}}
+      <li class="actor" data-token-id="{{entry.id}}" data-index="{{i}}">
+        {{#if entry.kgVideo}}
+        <video class="kg-rr-avatar" src="{{entry.img}}" muted aria-hidden="true"></video>
+        {{else}}
+        <img class="kg-rr-avatar" src="{{entry.img}}" alt="" />
+        {{/if}}
+        <span class="kg-rr-name">{{entry.name}}</span>
+        <button type="button" class="kg-rr-icon" data-action="removeToken" aria-label="Remove {{entry.name}}" data-tooltip="Remove">
+          <i class="fa-solid fa-xmark" inert></i>
+        </button>
+      </li>
+      {{else}}
+      <li class="kg-rr-empty">No one yet. Add the party or your selected tokens.</li>
+      {{/each}}
+    </ol>
+    <div class="kg-rr-add">
+      <button type="button" data-action="addPlayers">Party</button>
+      <button type="button" data-action="addActor">Selected tokens</button>
+      <button type="button" data-action="addLastTokens">Last group</button>
+      <button type="button" class="kg-rr-quiet" data-action="clearTokens">Clear</button>
+    </div>
+  </section>
+
+  <section class="kg-rr-what" aria-label="What to roll">
+    <div class="kg-rr-tabbar">
+      <div class="kg-rr-tabs" role="tablist" aria-label="Roll type">
+        {{#each kgTabs as |tab|}}
+        <button type="button" role="tab" data-kg-tab="{{tab.id}}" aria-selected="{{#if tab.active}}true{{else}}false{{/if}}"{{#if tab.active}} class="active"{{/if}}>{{tab.label}}</button>
+        {{/each}}
+      </div>
+      <button type="button" class="kg-rr-icon" data-action="saveMacro" aria-label="Save as macro" data-tooltip="Save as macro"><i class="fa-solid fa-floppy-disk" inert></i></button>
+      <button type="button" class="kg-rr-icon" data-action="copyMacro" aria-label="Copy macro command" data-tooltip="Copy macro command"><i class="fa-solid fa-copy" inert></i></button>
+    </div>
+    <div class="request-roll kg-rr-panels">
+      {{#each kgTabs as |tab|}}
+      <div class="kg-rr-panel" role="tabpanel" data-kg-panel="{{tab.id}}"{{#unless tab.active}} hidden{{/unless}}>
+        {{#each tab.options as |opt|}}
+        <button type="button" class="request-option{{#if opt.selected}} selected{{/if}}" data-type="{{opt.type}}" data-key="{{opt.key}}" data-label="{{opt.full}}" data-action="selectOption">
+          <span>{{opt.label}}</span>{{#if opt.abbr}}<span class="kg-rr-abbr">{{opt.abbr}}</span>{{/if}}
+        </button>
+        {{/each}}
+      </div>
+      {{/each}}
+    </div>
+    <p class="kg-rr-hint">Ctrl-click to ask for more than one roll.{{#if kgHasDice}} Right-click a die to roll fewer.{{/if}}</p>
+  </section>
+
+  <footer class="kg-rr-footer">
+    <div class="kg-rr-field">
+      <label for="monks-tokenbar-savingdc">{{localize dclabel}}</label>
+      <div class="kg-rr-stepper">
+        <button type="button" data-kg-dc="-1" aria-label="Lower DC">&minus;</button>
+        <input type="number" step="any" id="monks-tokenbar-savingdc" value="{{dc}}" />
+        <button type="button" data-kg-dc="1" aria-label="Raise DC">+</button>
+      </div>
+      <label class="kg-rr-check"><input type="checkbox" id="monks-tokenbar-showdc" {{checked showdc}} /> Show players</label>
+    </div>
+    <div class="kg-rr-field">
+      <label for="savingthrow-rollmode">Mode</label>
+      <select id="savingthrow-rollmode">
+        {{#each kgModes as |mode|}}
+        <option value="{{mode.value}}"{{#if mode.selected}} selected{{/if}}>{{mode.label}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <details class="kg-rr-more"{{#if kgMoreOpen}} open{{/if}}>
+      <summary><i class="fa-solid fa-ellipsis" inert></i> More</summary>
+      <div class="kg-rr-more-body">
+        <label for="monks-tokenbar-flavor">{{localize 'MonksTokenBar.Flavor'}}</label>
+        <input type="text" id="monks-tokenbar-flavor" value="{{flavor}}" />
+        <label class="kg-rr-check"><input id="monks-tokenbar-hidenpc" type="checkbox" {{checked hidenpcname}} /> {{localize 'MonksTokenBar.HideNPCName'}}</label>
+      </div>
+    </details>
+    <button type="button" class="kg-rr-request" data-action="requestRoll">
+      <i class="fa-solid fa-paper-plane" inert></i> <span class="kg-rr-label">{{kgRequestLabel}}</span>
+    </button>
+  </footer>
+</div>

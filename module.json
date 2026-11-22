@@ -1,0 +1,49 @@
+{
+  "id": "kg-qol",
+  "title": "KG QoL",
+  "description": "Small quality of life fixes. Keeps token effect icons (including Custom D&D 5e radial ones) in proportion on tiny tokens. Redesigns Monk's TokenBar's Request Roll window, applies KG's Monk's TokenBar settings once per world and device, and adds a leader-with-help group result to its roll requests. Resets Tenacity after a rest a player completes. Repairs broken effect origins that crash Chris's Premades' turn automation. (The chat card styling and sidebar options moved to KG UI.)",
+  "version": "1.12.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "Konte"
+    }
+  ],
+  "relationships": {
+    "recommends": [
+      {
+        "id": "monks-tokenbar",
+        "type": "module",
+        "reason": "Its Request Roll window is redesigned, its settings get KG's values, and the leader-with-help group result appears on its roll request cards."
+      },
+      {
+        "id": "levelsvolumetrictemplates",
+        "type": "module",
+        "reason": "Kept on, with Volume Percentage 1."
+      }
+    ]
+  },
+  "socket": true,
+  "esmodules": [
+    "scripts/gamepads.mjs",
+    "scripts/main.mjs",
+    "scripts/effect-origins.mjs",
+    "scripts/request-roll.mjs",
+    "scripts/contested-roll.mjs",
+    "scripts/monks-tool-fix.mjs",
+    "scripts/flash-trim.mjs",
+    "scripts/flash-movement.mjs",
+    "scripts/auto-roll.mjs",
+    "scripts/monks-presets.mjs",
+    "scripts/volumetric-templates.mjs"
+  ],
+  "styles": [
+    "styles/request-roll.css",
+    "styles/actor-picker.css",
+    "styles/flash-movement.css"
+  ]
+}

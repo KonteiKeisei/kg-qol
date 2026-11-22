@@ -1,0 +1,21 @@
+/* Flash Token Bar 5e: KG QoL's movement buttons, a small rail beside the bar (flash-movement.mjs). */
+.kgq-flash-moves-host { overflow: visible !important; }
+.kgq-flash-moves {
+  position: absolute; top: 20px; right: calc(100% + 5px); z-index: 10;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 38px; box-sizing: border-box; margin: 0; padding: 5px;
+  border: 2px solid var(--color-border-light-tertiary, rgba(255, 255, 255, 0.15)); border-radius: 4px;
+  background: var(--color-cool-5, rgba(10, 10, 18, 0.92)); box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+}
+.kgq-flash-moves > button {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 28px;
+  width: 28px; height: 28px; margin: 0; padding: 0; line-height: 1; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--color-border-light-tertiary, rgba(255, 255, 255, 0.15)); border-radius: 4px;
+  background: var(--color-cool-5, rgba(0, 0, 0, 0.35)); color: var(--color-text-light-6, #999);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.kgq-flash-moves > button:hover { background: var(--color-cool-4, rgba(0, 0, 0, 0.5)); color: var(--color-text-light-1, #eee); border-color: var(--color-border-light-secondary, rgba(255, 255, 255, 0.3)); }
+.kgq-flash-moves > button.active { color: #fff; }
+.kgq-flash-moves > button.active[data-move="free"] { background: #2d6b3f; border-color: #3a8a50; }
+.kgq-flash-moves > button.active[data-move="none"] { background: #8b2c2c; border-color: #a83939; }
+.kgq-flash-moves > button.active[data-move="combat"] { background: #7a5c1f; border-color: #9a7428; }

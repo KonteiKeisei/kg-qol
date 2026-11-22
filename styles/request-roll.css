@@ -1,0 +1,471 @@
+/* KG QoL: redesigned Monk's TokenBar Request Roll dialog (scripts/request-roll.mjs). */
+
+.application.savingthrow .window-content:has(> .kg-rr) {
+  padding: 0;
+  overflow: visible;
+}
+
+.application.savingthrow .kg-rr {
+  --kg-rr-bg: #191816;
+  --kg-rr-panel: #23211e;
+  --kg-rr-side: #1e1c1a;
+  --kg-rr-line: #4a4337;
+  --kg-rr-line-soft: #3a352d;
+  --kg-rr-gold: #d9b878;
+  --kg-rr-gold-hi: #f0d49a;
+  --kg-rr-text: #eee6d6;
+  --kg-rr-muted: #b3aa99;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 440px;
+  background: var(--kg-rr-bg);
+  color: var(--kg-rr-text);
+  font-size: 14px;
+}
+
+.application.savingthrow .kg-rr button {
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.application.savingthrow .kg-rr button:focus-visible,
+.application.savingthrow .kg-rr input:focus-visible,
+.application.savingthrow .kg-rr select:focus-visible,
+.application.savingthrow .kg-rr summary:focus-visible {
+  outline: 2px solid var(--kg-rr-gold);
+  outline-offset: 1px;
+}
+
+/* Who rolls */
+.application.savingthrow .kg-rr-who {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--kg-rr-side);
+  border-right: 1px solid var(--kg-rr-line);
+  min-height: 0;
+}
+
+.application.savingthrow .kg-rr-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.application.savingthrow .kg-rr-heading h2 {
+  margin: 0;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kg-rr-muted);
+}
+
+.application.savingthrow .kg-rr-heading span {
+  font-size: 12px;
+  color: var(--kg-rr-muted);
+}
+
+.application.savingthrow .kg-rr-actors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.application.savingthrow .kg-rr-actors .actor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: var(--kg-rr-panel);
+  border: 1px solid var(--kg-rr-line-soft);
+  border-radius: 6px;
+}
+
+.application.savingthrow .kg-rr-avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  border: 1px solid var(--kg-rr-gold);
+  object-fit: cover;
+  background: var(--kg-rr-line-soft);
+}
+
+.application.savingthrow .kg-rr-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.application.savingthrow .kg-rr-empty {
+  padding: 10px 4px;
+  color: var(--kg-rr-muted);
+  font-size: 13px;
+}
+
+.application.savingthrow .kg-rr-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--kg-rr-muted);
+}
+
+.application.savingthrow .kg-rr-icon:hover {
+  color: var(--kg-rr-gold-hi);
+  border-color: var(--kg-rr-line);
+}
+
+.application.savingthrow .kg-rr-add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.application.savingthrow .kg-rr-add button {
+  height: 32px;
+  padding: 0 6px;
+  background: var(--kg-rr-panel);
+  border: 1px solid var(--kg-rr-line);
+  border-radius: 6px;
+  color: var(--kg-rr-text);
+  font-size: 13px;
+}
+
+.application.savingthrow .kg-rr-add button:hover {
+  border-color: var(--kg-rr-gold);
+}
+
+.application.savingthrow .kg-rr-add .kg-rr-quiet {
+  background: transparent;
+  color: var(--kg-rr-muted);
+}
+
+/* What to roll */
+.application.savingthrow .kg-rr-what {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.application.savingthrow .kg-rr-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.application.savingthrow .kg-rr-tabbar .kg-rr-icon {
+  border-color: var(--kg-rr-line);
+  height: 34px;
+  width: 34px;
+  flex-basis: 34px;
+}
+
+.application.savingthrow .kg-rr-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 4px;
+  padding: 3px;
+  margin-right: 6px;
+  background: var(--kg-rr-panel);
+  border: 1px solid var(--kg-rr-line-soft);
+  border-radius: 8px;
+}
+
+.application.savingthrow .kg-rr-tabs [role="tab"] {
+  flex: 1 1 0;
+  height: 32px;
+  padding: 0 8px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--kg-rr-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.application.savingthrow .kg-rr-tabs [role="tab"]:hover {
+  color: var(--kg-rr-text);
+}
+
+.application.savingthrow .kg-rr-tabs [role="tab"].active {
+  outline: none; /* core outlines every button.active */
+  background: var(--kg-rr-line-soft);
+  color: var(--kg-rr-gold-hi);
+  font-weight: 600;
+}
+
+.application.savingthrow .kg-rr-panels {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.application.savingthrow .kg-rr-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+
+.application.savingthrow .kg-rr-panel[hidden] {
+  display: none;
+}
+
+.application.savingthrow .kg-rr-panel .request-option {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 10px;
+  background: var(--kg-rr-panel);
+  border: 1px solid var(--kg-rr-line-soft);
+  border-radius: 6px;
+  color: var(--kg-rr-text);
+  font-size: 14px;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.application.savingthrow .kg-rr-panel .request-option:hover {
+  border-color: var(--kg-rr-gold);
+}
+
+.application.savingthrow .kg-rr-panel .request-option.selected {
+  background: var(--kg-rr-gold);
+  border-color: var(--kg-rr-gold);
+  color: var(--kg-rr-bg);
+  font-weight: 600;
+}
+
+.application.savingthrow .kg-rr-panel .request-option.not-everyone {
+  border-style: dashed;
+}
+
+.application.savingthrow .kg-rr-abbr {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--kg-rr-muted);
+}
+
+.application.savingthrow .kg-rr-panel .request-option.selected .kg-rr-abbr {
+  color: var(--kg-rr-bg);
+}
+
+.application.savingthrow .kg-rr-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--kg-rr-muted);
+}
+
+/* Footer */
+.application.savingthrow .kg-rr-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--kg-rr-panel);
+  border-top: 1px solid var(--kg-rr-line);
+}
+
+.application.savingthrow .kg-rr-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.application.savingthrow .kg-rr-field > label:first-child {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kg-rr-muted);
+}
+
+.application.savingthrow .kg-rr-stepper {
+  display: flex;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid var(--kg-rr-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.application.savingthrow .kg-rr-stepper button {
+  width: 32px;
+  padding: 0;
+  background: var(--kg-rr-bg);
+  border: none;
+  border-radius: 0;
+  color: var(--kg-rr-text);
+  font-size: 18px;
+}
+
+.application.savingthrow .kg-rr-stepper button:hover {
+  color: var(--kg-rr-gold-hi);
+}
+
+.application.savingthrow .kg-rr-stepper input {
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  background: var(--kg-rr-bg);
+  border: none;
+  border-left: 1px solid var(--kg-rr-line);
+  border-right: 1px solid var(--kg-rr-line);
+  border-radius: 0;
+  color: var(--kg-rr-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.application.savingthrow .kg-rr-stepper input::-webkit-inner-spin-button,
+.application.savingthrow .kg-rr-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.application.savingthrow .kg-rr-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--kg-rr-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.application.savingthrow .kg-rr-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--kg-rr-gold);
+}
+
+.application.savingthrow .kg-rr-footer select {
+  height: 36px;
+  padding: 0 8px;
+  background: var(--kg-rr-bg);
+  border: 1px solid var(--kg-rr-line);
+  border-radius: 6px;
+  color: var(--kg-rr-text);
+  font-size: 13px;
+}
+
+.application.savingthrow .kg-rr-more {
+  position: relative;
+}
+
+.application.savingthrow .kg-rr-more summary {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  list-style: none;
+  border: 1px solid var(--kg-rr-line);
+  border-radius: 6px;
+  color: var(--kg-rr-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.application.savingthrow .kg-rr-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.application.savingthrow .kg-rr-more[open] summary {
+  color: var(--kg-rr-gold-hi);
+  border-color: var(--kg-rr-gold);
+}
+
+.application.savingthrow .kg-rr-more-body {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--kg-rr-panel);
+  border: 1px solid var(--kg-rr-line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.application.savingthrow .kg-rr-more-body > label:first-child {
+  font-size: 12px;
+  color: var(--kg-rr-muted);
+}
+
+.application.savingthrow .kg-rr-more-body input[type="text"] {
+  height: 34px;
+  padding: 0 8px;
+  background: var(--kg-rr-bg);
+  border: 1px solid var(--kg-rr-line);
+  border-radius: 6px;
+  color: var(--kg-rr-text);
+}
+
+.application.savingthrow .kg-rr-field,
+.application.savingthrow .kg-rr-more {
+  flex: 0 0 auto;
+}
+
+.application.savingthrow .kg-rr-request {
+  margin-left: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  background: var(--kg-rr-gold);
+  border: none;
+  border-radius: 6px;
+  color: var(--kg-rr-bg);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.application.savingthrow .kg-rr-request:hover {
+  background: var(--kg-rr-gold-hi);
+}
+
+.application.savingthrow .kg-rr-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
