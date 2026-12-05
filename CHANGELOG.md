@@ -1,5 +1,9 @@
 # KG QoL changelog
 
+## 1.12.22
+
+- Flash Token Bar on Foundry 14: picking a token on another level from the bar now switches the view to that level, with the token selected and centred. The bar adds to the selection, and Foundry only switches level for a plain canvas click. Picking several at once (select all) switches only when none of them is on the level in view. Canvas clicks and box selections are unchanged.
+
 ## 1.12.21
 
 - Marked compatible with Foundry 14, after a review against Foundry 14.371 and dnd5e 6.1. Foundry 13 still works.
