@@ -1,7 +1,18 @@
-/* Flash Token Bar 5e: the token list fits its tokens (Flash caps it at 60vh less a margin), and a pull tab sizes it.
- * See scripts/flash-resize.mjs. Vertical layout only. */
+/* Flash Token Bar 5e: the bar fits its tokens (Flash caps the horizontal bar at 40vw and the vertical list at 60vh less a
+ * margin), and a pull tab sizes it. See scripts/flash-resize.mjs. */
+
+/* Fit: horizontal bar up to the window width less the sidebar; vertical list up to nearly the window height. */
+#flash-rolls-menu[data-layout="horizontal"] > div[data-application-part="main"] {
+  max-width: calc(100vw - var(--current-sidebar-width, 0px) - 6rem);
+}
 #flash-rolls-menu:not([data-layout="horizontal"]) .main-content ul.actors > li.actor-list {
   max-height: calc(100vh - 16rem);
+}
+
+/* Sized with the tab. */
+#flash-rolls-menu.kg-flash-sized[data-layout="horizontal"] > div[data-application-part="main"] {
+  width: var(--kg-flash-bar-w);
+  max-width: var(--kg-flash-bar-w);
 }
 #flash-rolls-menu.kg-flash-sized:not([data-layout="horizontal"]) .main-content ul.actors > li.actor-list {
   flex: none;
@@ -14,11 +25,12 @@
   position: absolute;
   right: 1px;
   bottom: 1px;
-  z-index: 2;
-  width: 14px;
-  height: 14px;
+  z-index: 5;
+  width: 16px;
+  height: 16px;
   cursor: ns-resize;
-  opacity: 0.45;
+  opacity: 0.55;
+  pointer-events: auto;
   /* Three short diagonal strokes, the usual resize corner. */
   background:
     linear-gradient(135deg, transparent 0 45%, currentColor 45% 52%, transparent 52% 62%,
@@ -26,5 +38,5 @@
   border-bottom-right-radius: 4px;
   transition: opacity 0.15s ease-out;
 }
+#flash-rolls-menu[data-layout="horizontal"] .main-content > .kg-flash-grip { cursor: ew-resize; }
 #flash-rolls-menu .main-content > .kg-flash-grip:hover { opacity: 1; }
-#flash-rolls-menu[data-layout="horizontal"] .main-content > .kg-flash-grip { display: none; }

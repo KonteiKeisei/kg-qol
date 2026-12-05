@@ -1,5 +1,10 @@
 # KG QoL changelog
 
+## 1.12.24
+
+- Flash Token Bar: Alt+click a portrait to go to the token. On another level (Foundry 14) that level comes into view with the token selected and centred, the way a click in Foundry's Placeables tab does; on this level the map pans to it. Alt+Shift+click keeps the other picks. A plain click only picks now (no pan); right-click and double-click (opens the sheet) are Flash's own. Replaces 1.12.22's level switch, which waited for a selection that never came through.
+- Flash Token Bar: the horizontal bar fits its tokens too (Flash capped it at 40% of the window width), and the pull tab sizes its width. The tab follows the pointer whether the bar floats, is centred or is docked.
+
 ## 1.12.23
 
 - Flash Token Bar: the token list fits its tokens instead of scrolling past 60% of the window height, and a pull tab in the bar's lower right corner sizes it. Double-click the tab to fit the tokens again. Kept per user and device. Vertical layout only.

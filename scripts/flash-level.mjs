@@ -1,47 +1,56 @@
-// Flash Token Bar 5e (flash-rolls-5e): picking a token on another level brings that level into view.
+// Flash Token Bar 5e (flash-rolls-5e): Alt+click a portrait to go to the token.
 //
-// Foundry 14 switches the view to a token's level only when the token is controlled with releaseOthers on (a plain
-// click on the canvas). Flash's bar adds to the selection (control with releaseOthers off), so a token picked there
-// on another level was selected but stayed out of view. Here, a token the bar selects off the viewed level brings
-// its level into view, through Foundry's own Scene#view, which redraws the canvas on that level with the token
-// still selected and pans to it. Foundry keeps only the selected tokens that are on the new level.
-//
-// Only the bar's own selections: Flash raises `_ignoreTokenControl` on its window while it selects tokens, so canvas
-// clicks and box selections are left to Foundry. Picking several at once (Flash's select all) switches only when
-// none of the selected tokens is on the viewed level. Flash's files are not changed.
+// A plain click on a portrait only picks it (Flash's own pick; KG QoL's "one pick at a time" applies), and a
+// double-click opens the sheet (Flash's own). Alt+click goes to the token: on Foundry 14, if it is on another level,
+// that level comes into view with the token selected and centred (Scene#view, the same call a click in Foundry's
+// Placeables tab ends in); on its own level, or on Foundry 13, the map pans to it and it is selected. Alt+Shift+click
+// keeps the other picks. Rows with no token on this scene are left to Flash.
+// Turn it off in Configure Settings > KG QoL > Flash Token Bar: Alt+click goes to the token.
+// History: 1.12.22 switched level on every pick through controlToken (it never fired live); replaced by this.
 // Checked against Flash Token Bar 5e 1.30.9 and Foundry 14.371.
 
+const MODULE_ID = "kg-qol";
 const FLASH = "flash-rolls-5e";
-const MENU = "flash-rolls-menu";
-
-let picked = null;
-
-Hooks.on("controlToken", (token, controlled) => {
-  if (!controlled || ((game.release?.generation ?? 13) < 14)) return;
-  if (!game.modules.get(FLASH)?.active) return;
-  const menu = foundry.applications.instances?.get(MENU);
-  if (!menu?._ignoreTokenControl) return;
-  // Flash selects several tokens in one go (select all, group rolls): decide once they are all in.
-  if (!picked) {
-    picked = [];
-    setTimeout(viewPicked, 0);
-  }
-  picked.push(token);
-});
+const BAR = "#flash-rolls-menu, .flash-rolls-menu, #flash5e-sidebar";
 
 const levelOf = (token) => token.document._source.level;
 
-function viewPicked() {
-  const tokens = (picked ?? []).filter((t) => !t.destroyed && t.controlled);
-  picked = null;
-  if (!tokens.length || !canvas.ready || canvas.loading || !canvas.level) return;
-  const viewed = canvas.level.id;
-  const token = tokens.at(-1);
-  if (levelOf(token) === viewed) return;
-  if ((tokens.length > 1) && canvas.tokens.controlled.some((t) => levelOf(t) === viewed)) return;
-  const scene = canvas.scene;
-  const level = scene?.levels.get(levelOf(token));
-  if (!level || !scene.availableLevels?.has(level)) return;
-  const others = canvas.tokens.controlled.filter((t) => t !== token).map((t) => t.id);
-  scene.view({ level: level.id, controlledTokens: [token.id, ...others], panToken: token.id });
+function rowToken(row) {
+  if (row.dataset.tokenId) return canvas.tokens?.get(row.dataset.tokenId) ?? null;
+  return row.dataset.actorId ? canvas.tokens?.placeables.find((t) => t.actor?.id === row.dataset.actorId) ?? null : null;
 }
+
+/**
+ * Go to a token: view its level (selected, centred), or pan to it and select it on its own level.
+ * @returns {"level"|"pan"|false}
+ */
+export function goToToken(token, { shift = false } = {}) {
+  if (!token || token.destroyed || !canvas.ready || canvas.loading) return false;
+  const others = shift ? canvas.tokens.controlled.filter((t) => t !== token).map((t) => t.id) : [];
+  const scene = canvas.scene;
+  if (((game.release?.generation ?? 13) >= 14) && canvas.level && levelOf(token) && (levelOf(token) !== canvas.level.id)) {
+    const level = scene?.levels.get(levelOf(token));
+    if (level && scene.availableLevels?.has(level)) {
+      scene.view({ level: level.id, controlledTokens: [token.id, ...others], panToken: token.id });
+      return "level";
+    }
+  }
+  if (!token.controlled) token.control({ releaseOthers: !shift });
+  canvas.animatePan({ x: token.center.x, y: token.center.y, duration: 250 });
+  return "pan";
+}
+
+function onAltClick(event) {
+  if (!event.altKey || (event.button !== 0) || !game.modules.get(FLASH)?.active) return;
+  try { if (!game.settings.get(MODULE_ID, "flashClickPans")) return; } catch { return; }
+  const row = event.target.closest?.(".actor.drag-wrapper");
+  if (!row?.closest(BAR) || event.target.closest("button, .group-toggle")) return;
+  const token = rowToken(row);
+  if (!token) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  goToToken(token, { shift: event.shiftKey });
+}
+
+// Registered at init so it runs before KG QoL's other click handlers (one pick at a time) and Flash's.
+Hooks.once("init", () => document.addEventListener("click", onAltClick, true));

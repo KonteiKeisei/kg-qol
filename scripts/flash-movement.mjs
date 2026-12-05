@@ -8,8 +8,9 @@
 //  - Without Monk's, KG QoL keeps the rule itself: a player can't drag a token while movement is off,
 //    or outside that token's combat turn (the GM always can). It switches to Combat turn when combat
 //    starts and back to the setting "Movement after combat" when the last combat ends.
-// Clicks: a click on a portrait on Flash's bar also pans to that token; right-click selects without
-// panning. With "One pick at a time", a plain click picks only that portrait (shift-click adds).
+// Clicks: with "One pick at a time", a plain click picks only that portrait (shift-click adds). A plain click no
+// longer pans (1.12.24): Alt+click goes to the token, its level and position (flash-level.mjs). Right-click and
+// double-click are Flash's own.
 // Checked against Flash Token Bar 5e 1.30.9 and Monk's TokenBar 13.02.
 
 const MODULE_ID = "kg-qol";
@@ -96,12 +97,6 @@ const portraitOf = (event) => {
   const img = event.target.closest?.(".actor.drag-wrapper .actor-img");
   return img?.closest(BAR) ? img : null;
 };
-function tokenOf(img) {
-  const row = img.closest(".actor.drag-wrapper");
-  if (!row) return null;
-  if (row.dataset.tokenId) return canvas.tokens?.get(row.dataset.tokenId) ?? null;
-  return row.dataset.actorId ? canvas.tokens?.placeables.find((t) => t.actor?.id === row.dataset.actorId) ?? null : null;
-}
 
 function onClick(event) {
   if (event._kgqSelectOnly) return;
@@ -117,20 +112,6 @@ function onClick(event) {
     }
     if (was) { event.preventDefault(); event.stopImmediatePropagation(); }
   }
-  if (!own("flashClickPans") || event._kgqNoPan) return;
-  const token = tokenOf(img);
-  if (token) canvas.animatePan({ x: token.center.x, y: token.center.y, duration: 250 });
-}
-
-function onContextMenu(event) {
-  if (!own("flashClickPans")) return;
-  const img = portraitOf(event), row = img?.closest(".actor.drag-wrapper");
-  if (!row) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  const pick = new MouseEvent("click", { bubbles: true, cancelable: true, view: window, ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey, metaKey: event.metaKey });
-  pick._kgqNoPan = true;
-  row.dispatchEvent(pick);
 }
 
 /* ---- setup -------------------------------------------------------------------------------------- */
@@ -149,8 +130,8 @@ Hooks.once("init", () => {
     choices: { free: "Free movement", none: "No movement", ignore: "Leave it as it is" }
   });
   game.settings.register(MODULE_ID, "flashClickPans", {
-    name: "Flash Token Bar: click pans to the token",
-    hint: "A click on a portrait on Flash Token Bar 5e's bar also pans the map to that token; right-click picks it without panning.",
+    name: "Flash Token Bar: Alt+click goes to the token",
+    hint: "Alt+click a portrait on Flash Token Bar 5e's bar to go to that token: on another level, that level comes into view with the token selected and centred; on this level, the map pans to it. A plain click only picks; double-click opens the sheet (Flash's own).",
     scope: "client", config: true, type: Boolean, default: true
   });
   game.settings.register(MODULE_ID, "flashOnePick", {
@@ -182,7 +163,6 @@ Hooks.once("ready", async () => {
     catch (err) { console.warn(`${MODULE_ID} | Could not load Monk's TokenBar; the Flash movement buttons can't set its movement.`, err); }
   }
   document.addEventListener("click", onClick, true);
-  document.addEventListener("contextmenu", onContextMenu, true);
   if (!game.user.isGM || !own("flashMovementButtons")) return;
   Hooks.on("flash-rolls-5e.ready", inject);
   Hooks.on("renderApplicationV2", (app) => { if (app?.id === "flash-rolls-menu") inject(); });

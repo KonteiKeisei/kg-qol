@@ -1,106 +1,75 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const hooks = {};
-globalThis.Hooks = { on: (name, fn) => { hooks[name] = fn; } };
-const menu = { _ignoreTokenControl: false };
-globalThis.foundry = { applications: { instances: new Map([["flash-rolls-menu", menu]]) } };
+globalThis.Hooks = { on: () => {}, once: () => {} };
 globalThis.game = { release: { generation: 14 }, modules: new Map([["flash-rolls-5e", { active: true }]]) };
 
 const views = [];
-const levels = new Map([["ground", { id: "ground" }], ["upper", { id: "upper" }], ["cellar", { id: "cellar" }]]);
+const pans = [];
+const levels = new Map([["ground", { id: "ground" }], ["upper", { id: "upper" }]]);
 const scene = {
   levels,
   availableLevels: new Set(levels.values()),
   view: (options) => { views.push(options); return Promise.resolve(); }
 };
 const controlled = [];
-globalThis.canvas = { ready: true, loading: false, level: { id: "ground" }, scene, tokens: { controlled } };
+globalThis.canvas = {
+  ready: true, loading: false, level: { id: "ground" }, scene, tokens: { controlled },
+  animatePan: (o) => pans.push(o)
+};
 
-await import("../scripts/flash-level.mjs");
-const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+const { goToToken } = await import("../scripts/flash-level.mjs");
 
-const token = (id, level) => ({ id, controlled: false, destroyed: false, document: { _source: { level } } });
-/** Select tokens the way Flash's bar does: flag up, control each (releaseOthers off), flag down later. */
-async function flashSelect(...tokens) {
-  menu._ignoreTokenControl = true;
-  for (const t of tokens) { t.controlled = true; controlled.push(t); hooks.controlToken(t, true); }
-  await tick();
-  menu._ignoreTokenControl = false;
-}
+const token = (id, level) => {
+  const t = { id, controlled: false, destroyed: false, center: { x: 1, y: 2 }, document: { _source: { level } } };
+  t.control = ({ releaseOthers }) => { if (releaseOthers) controlled.length = 0; t.controlled = true; controlled.push(t); };
+  return t;
+};
 function reset() {
-  views.length = 0;
-  controlled.length = 0;
-  canvas.level = { id: "ground" };
+  views.length = 0; pans.length = 0; controlled.length = 0;
+  canvas.level = { id: "ground" }; canvas.loading = false;
   scene.availableLevels = new Set(levels.values());
   game.release.generation = 14;
 }
 
-test("a token on another level brings that level into view, selected and panned to", async () => {
+test("another level: views it with the token selected and centred", () => {
   reset();
-  await flashSelect(token("a", "upper"));
+  assert.equal(goToToken(token("a", "upper")), "level");
   assert.deepEqual(views, [{ level: "upper", controlledTokens: ["a"], panToken: "a" }]);
+  assert.equal(pans.length, 0);
 });
 
-test("a token on the viewed level changes nothing", async () => {
+test("shift keeps the other picks", () => {
   reset();
-  await flashSelect(token("a", "ground"));
+  const h = token("h", "ground"); h.controlled = true; controlled.push(h);
+  goToToken(token("a", "upper"), { shift: true });
+  assert.deepEqual(views[0].controlledTokens, ["a", "h"]);
+});
+
+test("same level: pans and selects, releasing others", () => {
+  reset();
+  const h = token("h", "ground"); h.controlled = true; controlled.push(h);
+  const a = token("a", "ground");
+  assert.equal(goToToken(a), "pan");
   assert.equal(views.length, 0);
+  assert.deepEqual(pans, [{ x: 1, y: 2, duration: 250 }]);
+  assert.deepEqual(controlled.map((t) => t.id), ["a"]);
 });
 
-test("canvas clicks and box selections (flag down) are left to Foundry", async () => {
-  reset();
-  const t = token("a", "upper");
-  t.controlled = true; controlled.push(t);
-  hooks.controlToken(t, true);
-  await tick();
-  assert.equal(views.length, 0);
-});
-
-test("adding one token keeps the earlier selection in the request (Foundry keeps those on the new level)", async () => {
-  reset();
-  const here = token("h", "ground");
-  here.controlled = true; controlled.push(here);
-  await flashSelect(token("a", "upper"));
-  assert.deepEqual(views, [{ level: "upper", controlledTokens: ["a", "h"], panToken: "a" }]);
-});
-
-test("select all stays put while one of them is on the viewed level", async () => {
-  reset();
-  await flashSelect(token("a", "upper"), token("b", "ground"), token("c", "cellar"));
-  assert.equal(views.length, 0);
-});
-
-test("select all with none on the viewed level views the last one's level", async () => {
-  reset();
-  await flashSelect(token("a", "upper"), token("c", "cellar"));
-  assert.equal(views.length, 1);
-  assert.equal(views[0].level, "cellar");
-  assert.deepEqual(views[0].controlledTokens, ["c", "a"]);
-});
-
-test("deselecting, a level the user cannot view, a loading canvas and Foundry 13 do nothing", async () => {
-  reset();
-  const t = token("a", "upper");
-  menu._ignoreTokenControl = true;
-  hooks.controlToken(t, false);
-  await tick();
-  menu._ignoreTokenControl = false;
-  assert.equal(views.length, 0, "deselect");
-
+test("a level the user cannot view, or Foundry 13: pans instead", () => {
   reset();
   scene.availableLevels = new Set([levels.get("ground")]);
-  await flashSelect(token("b", "upper"));
-  assert.equal(views.length, 0, "unavailable level");
-
-  reset();
-  canvas.loading = true;
-  await flashSelect(token("c", "upper"));
-  canvas.loading = false;
-  assert.equal(views.length, 0, "loading");
-
+  assert.equal(goToToken(token("a", "upper")), "pan");
   reset();
   game.release.generation = 13;
-  await flashSelect(token("d", "upper"));
-  assert.equal(views.length, 0, "Foundry 13");
+  assert.equal(goToToken(token("b", "upper")), "pan");
+  assert.equal(views.length, 0);
+});
+
+test("loading canvas or no token: nothing", () => {
+  reset();
+  canvas.loading = true;
+  assert.equal(goToToken(token("a", "upper")), false);
+  canvas.loading = false;
+  assert.equal(goToToken(null), false);
 });
