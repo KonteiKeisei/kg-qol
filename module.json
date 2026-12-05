@@ -2,7 +2,7 @@
   "id": "kg-qol",
   "title": "KG QoL",
   "description": "Small quality of life fixes. Keeps token effect icons (including Custom D&D 5e radial ones) in proportion on tiny tokens. Redesigns Monk's TokenBar's Request Roll window, applies KG's Monk's TokenBar settings once per world and device, and adds a leader-with-help group result to its roll requests. Resets Tenacity after a rest a player completes. Repairs broken effect origins that crash Chris's Premades' turn automation. (The chat card styling and sidebar options moved to KG UI.)",
-  "version": "1.12.22",
+  "version": "1.12.23",
   "compatibility": {
     "minimum": "13",
     "verified": "14",
@@ -43,6 +43,7 @@
     "scripts/flash-epic.mjs",
     "scripts/flash-movement.mjs",
     "scripts/flash-level.mjs",
+    "scripts/flash-resize.mjs",
     "scripts/auto-roll.mjs",
     "scripts/monks-presets.mjs",
     "scripts/volumetric-templates.mjs"
@@ -51,6 +52,7 @@
     "styles/request-roll.css",
     "styles/actor-picker.css",
     "styles/flash-movement.css",
+    "styles/flash-resize.css",
     "styles/flash-epic.css",
     "styles/guided-effects.css",
     "styles/tidy-spell-progression.css",

@@ -1,0 +1,30 @@
+/* Flash Token Bar 5e: the token list fits its tokens (Flash caps it at 60vh less a margin), and a pull tab sizes it.
+ * See scripts/flash-resize.mjs. Vertical layout only. */
+#flash-rolls-menu:not([data-layout="horizontal"]) .main-content ul.actors > li.actor-list {
+  max-height: calc(100vh - 16rem);
+}
+#flash-rolls-menu.kg-flash-sized:not([data-layout="horizontal"]) .main-content ul.actors > li.actor-list {
+  flex: none;
+  height: var(--kg-flash-list-h);
+  max-height: var(--kg-flash-list-h);
+  min-height: 0;
+}
+
+#flash-rolls-menu .main-content > .kg-flash-grip {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  cursor: ns-resize;
+  opacity: 0.45;
+  /* Three short diagonal strokes, the usual resize corner. */
+  background:
+    linear-gradient(135deg, transparent 0 45%, currentColor 45% 52%, transparent 52% 62%,
+      currentColor 62% 69%, transparent 69% 79%, currentColor 79% 86%, transparent 86%);
+  border-bottom-right-radius: 4px;
+  transition: opacity 0.15s ease-out;
+}
+#flash-rolls-menu .main-content > .kg-flash-grip:hover { opacity: 1; }
+#flash-rolls-menu[data-layout="horizontal"] .main-content > .kg-flash-grip { display: none; }

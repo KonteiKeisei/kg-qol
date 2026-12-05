@@ -1,5 +1,9 @@
 # KG QoL changelog
 
+## 1.12.23
+
+- Flash Token Bar: the token list fits its tokens instead of scrolling past 60% of the window height, and a pull tab in the bar's lower right corner sizes it. Double-click the tab to fit the tokens again. Kept per user and device. Vertical layout only.
+
 ## 1.12.22
 
 - Flash Token Bar on Foundry 14: picking a token on another level from the bar now switches the view to that level, with the token selected and centred. The bar adds to the selection, and Foundry only switches level for a plain canvas click. Picking several at once (select all) switches only when none of them is on the level in view. Canvas clicks and box selections are unchanged.
