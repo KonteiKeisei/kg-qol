@@ -1,0 +1,97 @@
+.tidy5e-sheet .character-traits .class-item .flexrow > .trait-class:has(+ .kg-spell-book) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.tidy5e-sheet .character-traits .class-item .kg-spell-book {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  margin-inline-start: var(--t5e-size-1x, 0.25rem);
+  padding: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--t5e-color-text-gold-emphasis, #d5b875);
+  font-size: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tidy5e-sheet .character-traits .class-item .kg-spell-book:focus-visible {
+  outline: 1px solid currentColor;
+}
+
+.tidy5e-sheet .character-traits .class-item .kg-spell-book + .list-controls {
+  margin-inline-start: auto;
+}
+
+.kg-spell-progression[popover] {
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 0.65rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #8a734c;
+  border-radius: 8px;
+  background: #17171f;
+  color: #f0e9da;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 50%);
+}
+
+.kg-spell-progression h3 {
+  margin: 0;
+  font: 600 1rem/1.4 Georgia, serif;
+  color: inherit;
+}
+
+.kg-spell-progression p {
+  margin: 0.1rem 0 0.5rem;
+  color: #d5c7aa;
+  font-size: 0.8rem;
+}
+
+.kg-spell-progression table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+}
+
+.kg-spell-progression thead {
+  position: sticky;
+  top: 0;
+  background: #25212b;
+  color: #e5ca96;
+  text-shadow: none;
+}
+
+.kg-spell-progression th,
+.kg-spell-progression td {
+  text-align: center;
+  padding: 0.16rem clamp(0.2rem, 1.1vw, 0.55rem);
+  border-bottom: 1px solid #383440;
+}
+
+.kg-spell-progression tbody tr {
+  background: transparent;
+}
+
+.kg-spell-progression .kg-spell-current {
+  background: #49402f;
+  color: #ffe6aa;
+  font-weight: 700;
+}

@@ -2,6 +2,24 @@
 
 Small quality of life fixes for Foundry VTT v13 (they also load on v14).
 
+## Guided Active Effect changes
+
+In a D&D 5e Active Effect, open **Changes** and click **Browse** next to the attribute key. Search for terms like `temporary hit points`, `poison immunity`, `saving throw bonus`, or `token light color`. You can also search or enter the exact key.
+
+The Value column lists choices when DAE, the data model, or KG QoL supplies them. Where the guide knows the required or recommended mode, it selects it when you pick the key or a preset. Hover over a freeform value for examples. For fields that support both presets and custom values, choose **Enter a custom value**. Review the row before saving the effect.
+
+The browser reads the active DAE sheet's available fields, including registered Midi-QOL, Chris's Premades, and ATL fields. KG Light Condition keys appear when that module is active. Unmapped fields are searchable using available names, descriptions, and paths. They keep manual mode and value entry wherever the provider lacks guidance.
+
+Turn it off in **Configure Settings > KG QoL > Guided Active Effect changes**.
+
+## Spell slot progression in Tidy 5e
+
+In a Tidy 5e Quadrone character sheet, open **Character > Character Traits** and hover or focus the gold wand next to a spellcasting class. Click to pin the table and press Escape to dismiss it. The table highlights the current class level and shows the slots granted by that class's progression in isolation. Subclass-granted casting and separate slot types such as Pact Magic use the progression configured by dnd5e.
+
+## Tidy 5e vehicle sheet saves again
+
+From 13.8.0, Tidy 5e's Quadrone vehicle sheet throws `_onChangeInputDelta is not a function` when you edit currency, so nothing is saved. This module sends those edits to the handler Tidy's other sheets use, so plain values and math such as `+1000` or `-50` both work. Crew quantities still use Tidy's own code. Tidy's files are not changed, and the fix turns itself off once Tidy no longer has the bug. There is no setting.
+
 ## Effect icons scale with the token
 
 Foundry sizes token effect icons from the grid size, not the token size. On a scene with tiny tokens (say 0.1 x 0.1) every icon ends up bigger than the token it belongs to.
@@ -17,10 +35,10 @@ Change the percentage in **Configure Settings > KG QoL > Max effect icon size**.
 
 **Request Roll** is redesigned:
 
-- Who rolls on the left, with a searchable "Add a character…" list (player characters first, then the other tokens on this scene, then every other actor you can see) and Party, Selected tokens, Last group and Clear buttons.
+- Who rolls on the left, with a searchable "Add a characterâ€¦" list (player characters first, then the other tokens on this scene, then every other actor you can see) and Party, Selected tokens, Last group and Clear buttons.
 - What to roll on the right, in tabs: Skills (each with its ability), Saves (death save included), Checks and Dice. Ctrl-click picks more than one; right-click a die to roll fewer.
-- One Request button that says what it sends, like "Request Perception · DC 10". "Request with Roll" is gone.
-- The DC starts at 10 (− and + step it), unless the window was opened with a DC already, such as an item's save button or a macro.
+- One Request button that says what it sends, like "Request Perception Â· DC 10". "Request with Roll" is gone.
+- The DC starts at 10 (âˆ’ and + step it), unless the window was opened with a DC already, such as an item's save button or a macro.
 - Roll mode and Show DC sit in the footer; flavor text and Hide NPC names are under "More". Save as macro and copy macro are the two icons beside the tabs.
 
 **Contested Roll**: each side is picked from the same searchable list: player characters first, then other tokens on this scene, then every other actor. An actor with a token on this scene rolls as that token; one without rolls as the actor. Opened from the token bar, one or two selected tokens fill the sides in order; otherwise both start empty. Opened by a macro or tile, the sides it was given stay. "Request with Roll" is gone here too.

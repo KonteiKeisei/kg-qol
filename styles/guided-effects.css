@@ -1,0 +1,75 @@
+.kg-effect-key {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.kg-effect-key > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.kg-effect-key > button {
+  flex: none;
+  width: auto;
+  padding-inline: 0.55rem;
+}
+
+.kg-effect-value {
+  width: 100%;
+  min-width: 0;
+}
+
+.kg-effect-value[hidden],
+.kg-effect-value + [hidden] {
+  display: none !important;
+}
+
+.kg-effect-browser {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.kg-effect-browser-key {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.kg-effect-results {
+  height: min(52vh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+.kg-effect-results h3 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.9rem;
+}
+
+.kg-effect-results button {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  width: 100%;
+  height: auto;
+  min-height: 2rem;
+  margin-bottom: 0.25rem;
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.kg-effect-results button[aria-pressed="true"] {
+  outline: 2px solid var(--color-warm-2, #b4682e);
+  outline-offset: -2px;
+}
+
+.kg-effect-results code {
+  font-size: 0.75rem;
+}

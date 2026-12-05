@@ -1,5 +1,92 @@
 # KG QoL changelog
 
+## 1.12.21
+
+- Marked compatible with Foundry 14, after a review against Foundry 14.371 and dnd5e 6.1. Foundry 13 still works.
+- First commit of the 1.12.1 to 1.12.20 work to the repository.
+
+## 1.12.20
+
+- Fix Tidy 5e's vehicle sheet refusing changes to currency and other fields ("_onChangeInputDelta is not a function"). Math such as `+1000` works there again.
+
+## 1.12.19
+
+- Remove the repeated concentration prefix from Tidy's tooltip.
+
+## 1.12.18
+
+- Add Tidy tooltip details for carry weight, movement, senses, concentration, next class level, and roll bonuses. Keep existing Tidy reference text in the tooltip.
+
+## 1.12.17
+
+- Fix garbled separators in the Tidy spell progression summary.
+
+## 1.12.16
+
+- Tidy 5e spell progression uses a gold wand beside the class label, sized to match the original-class marker.
+
+## 1.12.15
+
+- Tidy 5e character sheets show a spellbook beside spellcasting classes. The hover card shows the class's spell slot progression and highlights its current level.
+
+## 1.12.14
+
+- Active Effect changes have a searchable attribute browser, known value choices, examples for freeform entry, and automatic mode selection for documented fields.
+
+## 1.12.13
+
+- Flash contests open with the two character names and reveal the winning character's portrait behind the result during the stinger.
+
+## 1.12.12
+
+- Flash contested rolls in Epic name the winner or show a tie. The first participant is the initiator and appears on the left. The stinger reflects the initiator's outcome.
+
+## 1.12.11
+
+- Epic roll cards hold for 700 ms and fade in place. The exit no longer interrupts the final roll animation with a full-screen slide.
+
+## 1.12.10
+
+- Completed Epic rolls hold in place for 200 ms before the cards begin to exit. The audio handoff starts immediately and runs independently of the visual hold.
+
+## 1.12.9
+
+- Epic success and failure banners now fade out with their selected tracks. The appearance editor includes checkboxes to loop and fade in the main roll music.
+
+## 1.12.8
+
+- Epic Rolls now fades the intro track over 250 ms and starts the success or failure track as soon as the fade ends. The outcome audio no longer waits for the card animation.
+
+## 1.12.7
+
+- Epic roll cards now have their own height control in the live appearance editor. Taller banners leave more room for the image without enlarging the cards.
+
+## 1.12.6
+
+- Fixed Epic leader roll updates on clients that do not own the leader, so helper controls unlock for players.
+- Epic advantage and disadvantage now show their selection without hovering, with keyboard support on owned actors.
+
+## 1.12.5
+
+- Moved Epic Rolls appearance settings into a dedicated editor with a live banner preview, image picker, and explicit Save and Cancel actions. Existing settings carry over.
+
+## 1.12.4
+
+- Added world controls for Epic Rolls presentation width and height, banner image fit and focus, and banner saturation, brightness, contrast, hue, sepia, and blur.
+
+## 1.12.3
+
+- Resolve Epic Rolls banner paths against the Foundry server and show Epic's default banner if the selected image fails to load.
+
+## 1.12.2
+
+- Flash group configuration and contested roll dialogs offer Epic Rolls for public ability checks, saves, skills, and tools. Contests also support custom dice formulas. Leader with Help keeps helpers locked until the leader rolls.
+- Added an Epic Rolls banner image world setting. It applies to Flash and standalone Epic presentations.
+
+## 1.12.1
+
+- Flash Token Bar 5e: "Only show actors with tokens" is set back on at every world load, with the other table settings. KG Realms 0.98.0 to 0.98.1 and KG Cities 0.17.6 to 0.17.7 could leave it saved off, which listed every actor and group in the world on Flash's bar on every scene.
+
 ## 1.12.0
 
 - Flash Token Bar 5e trimmed to what the table uses (`scripts/flash-trim.mjs`). Removed, forced every load and hidden from Flash's settings: template options, other options, activity chat cards, auto block movement in combat, token vision on hover, roll ownership and consumption. Removed bar icons and their actions: filter actors, select all, toggle targets, teleport, transformation, place tokens, create group, toggle movement, heal selected, kill selected, open sheets. Group roll and roll request settings are set to the table's values on every world load. Setting: Flash Token Bar: trim to what the table uses. Flash's own files are not changed.

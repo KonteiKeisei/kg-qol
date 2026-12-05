@@ -60,7 +60,10 @@ const GROUP = {
   "use-condensed-roll-message": true,
   "remove-save-msg-after-roll": true,
   "fast-forward-chat-msg-roll": true,
-  "public-player-roll-messages": true
+  "public-player-roll-messages": true,
+  // Only actors with a token on the scene (1.12.1: KG Realms/Cities 0.98.0-0.98.1 / 0.17.6-0.17.7
+  // could leave it saved off, which listed every actor and group in the world on every scene).
+  "show-only-pcs-with-token": true
 };
 /** Bar icons removed, with what they did. */
 const ICONS = ["filter-actors", "select-all", "toggle-targets", "teleport-tokens", "transform", "place-tokens", "group-selected", "movement", "heal-all", "kill-all", "open-sheets"];

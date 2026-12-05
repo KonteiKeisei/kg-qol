@@ -1,0 +1,17 @@
+.kg-tidy-hover-details {
+  text-align: start;
+  line-height: 1.4;
+  max-width: min(26rem, 84vw);
+  overflow-wrap: anywhere;
+}
+
+#tooltip .kg-tidy-hover-details:not(:first-child) {
+  border-top: 1px solid currentColor;
+  margin-top: 0.4rem;
+  padding-top: 0.35rem;
+}
+
+.kg-tidy-hover-details > strong {
+  display: block;
+  margin-bottom: 0.15rem;
+}

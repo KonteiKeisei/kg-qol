@@ -1,0 +1,240 @@
+.epic-roll-5e #epic-roll-5e .epic-roll-container {
+  width: var(--kg-qol-epic-width, 100vw);
+  max-width: 100%;
+  height: var(--kg-qol-epic-height, 30vh);
+  margin-inline: auto;
+}
+
+:is(.epic-roll-5e #epic-roll-5e, .kg-epic-preview-stage) .epic-roll-container::before {
+  background-size: var(--kg-qol-epic-fit, cover);
+  background-position: var(--kg-qol-epic-focus-x, 50%) var(--kg-qol-epic-focus-y, 50%);
+  filter: hue-rotate(calc(var(--kg-qol-epic-type-hue, var(--epic-rolls-banner-hue, 0deg)) + var(--kg-qol-epic-hue, 0deg)))
+    saturate(var(--kg-qol-epic-saturation, 100%))
+    brightness(var(--kg-qol-epic-brightness, 100%))
+    contrast(var(--kg-qol-epic-contrast, 100%))
+    sepia(var(--kg-qol-epic-sepia, 0%))
+    blur(var(--kg-qol-epic-blur, 0px));
+  clip-path: inset(0);
+}
+
+:is(html.kg-qol-epic-banner .epic-roll-5e, .kg-epic-preview-stage.kg-qol-epic-banner) .epic-roll-container::before {
+  background-image: var(--kg-qol-epic-banner);
+  --kg-qol-epic-type-hue: 0deg;
+}
+
+.epic-roll-5e #epic-roll-5e .epic-roll-container :is(.intro-text, .outro-text, .vs) {
+  font-size: min(calc(var(--kg-qol-epic-width, 100vw) * 0.08), calc(var(--kg-qol-epic-height, 30vh) * 0.55));
+}
+
+.epic-roll-5e #epic-roll-5e .epic-roll-container .outro-text {
+  position: absolute;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.epic-roll-5e #epic-roll-5e .kg-epic-winner-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0.65);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  pointer-events: none;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-cards .actor-card:not(.vs) {
+  height: min(var(--kg-qol-epic-card-height, 22vh), 76%);
+  min-width: 0;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-cards {
+  align-items: center;
+}
+
+.epic-roll-5e .actor-cards .actor-card.kg-epic-leader {
+  order: -1;
+  outline: 3px solid #e1b66d;
+  margin-inline-end: 2rem;
+}
+
+.epic-roll-5e .epic-roll-container .actor-cards .actor-card.kg-epic-leader h3 {
+  opacity: 1;
+}
+
+.epic-roll-5e .kg-epic-leader-label {
+  position: absolute;
+  inset: auto 0 20%;
+  padding: 0.25rem;
+  background: #201a13;
+  color: #ffe4a8;
+  text-align: center;
+  font-weight: bold;
+}
+
+.epic-roll-5e .actor-card.kg-epic-waiting {
+  opacity: 0.5;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-card .roll-badge :is(span.adv, span.dis) {
+  opacity: 1;
+  color: #ddd;
+  background: #292a30;
+  border-color: #656571;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-card .roll-badge span.adv.active {
+  color: #dcffe2;
+  background: #21582f;
+  border-color: #88da98;
+  filter: none;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-card .roll-badge span.dis.active {
+  color: #ffe2e2;
+  background: #6c292f;
+  border-color: #f0959a;
+  filter: none;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-card .roll-badge span.active {
+  font-weight: 900;
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.epic-roll-5e #epic-roll-5e .actor-card .roll-badge span[aria-disabled="true"] {
+  cursor: default;
+}
+
+.epic-roll-5e #epic-roll-5e .roll[hidden] {
+  display: none;
+}
+
+.kg-epic-editor .window-content {
+  overflow: auto;
+}
+
+.kg-epic-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 360px);
+  gap: 1rem;
+}
+
+.kg-epic-preview-column {
+  align-self: start;
+  position: sticky;
+  top: 0;
+  min-width: 0;
+}
+
+.kg-epic-preview-stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #18181c;
+  border: 1px solid var(--color-border-light-tertiary, #555);
+  border-radius: 6px;
+  container-type: size;
+}
+
+.kg-epic-preview-stage .epic-roll-container {
+  position: relative;
+  width: var(--kg-qol-epic-width);
+  height: var(--kg-qol-epic-height);
+}
+
+.kg-epic-preview-stage .epic-roll-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("../../../systems/dnd5e/ui/official/banner-character.jpg");
+  background-repeat: no-repeat;
+  --kg-qol-epic-type-hue: 0deg;
+}
+
+.kg-epic-preview-content {
+  position: relative;
+  height: 100%;
+}
+
+.kg-epic-preview-portraits {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+}
+
+.kg-epic-preview-card {
+  position: relative;
+  height: min(var(--kg-qol-epic-card-height, 22cqh), 76%);
+  min-width: 0;
+  aspect-ratio: 2 / 3;
+  background: #333;
+  border-radius: 3px;
+  box-shadow: 0 1px 5px #000;
+}
+
+.kg-epic-preview-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.kg-epic-preview-card i {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: #201a13;
+  color: #ffe4a8;
+  font-size: clamp(6px, 2cqh, 20px);
+}
+
+.kg-epic-preview-status {
+  min-height: 1.25em;
+  margin: 0.4rem 0;
+}
+
+.kg-epic-editor-controls {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+}
+
+.kg-epic-image-path, .kg-epic-fit, .kg-epic-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kg-epic-slider {
+  grid-template-columns: minmax(9rem, 1fr) minmax(4rem, 1fr) 3.5rem;
+}
+
+.kg-epic-editor .kg-epic-slider input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.kg-epic-slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .kg-epic-editor-layout { grid-template-columns: minmax(0, 1fr); }
+  .kg-epic-preview-column { position: static; }
+  .kg-epic-preview-stage { max-height: 30vh; }
+}
