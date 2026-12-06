@@ -112,6 +112,13 @@ It runs when the world loads (active GM: every world actor plus the items and ef
 
 It doesn't fix compendium contents. If a compendium actor has bad origins, every fresh copy gets repaired as it's created, but the compendium copy stays broken until you re-export a repaired world actor.
 
+## One-click Battle Master maneuvers (Chris's Premades)
+
+**The problem.** Chris's Premades 2.x offers every maneuver through one **Maneuvers** row in the damage roll's Optional Bonus window. You open the row, scroll, find the maneuver in a search box, then tick the row yourself, because picking a maneuver doesn't tick it (and ticking first gets unticked).
+
+**The fix.** Each maneuver gets its own row, such as **Trip Attack 1d8**. One tick adds the superiority die to the damage, and the die is spent when the maneuver fires. With no dice left, a maneuver can't be picked (greyed out, or not offered at all), and using one from the sheet spends a die too. If Superiority Dice is deleted and added again, the maneuvers' cost moves to the new item. The grouped Maneuvers row is hidden. Nothing limits you to one maneuver per hit beyond having the dice.
+
+This is done by changing each maneuver's Chris's Premades settings on the actor: its attack rider gets no tag, the superiority die as its bonus, and a 1 die cost. The Superiority Dice row's owned tag is renamed `maneuver-off`. On world load, the active GM changes every world actor. Maneuvers you add (or that a Chris's Premades update rewrites) are changed when they arrive. Compendiums are left alone. Turn it off in **Configure Settings > KG QoL > One-click Battle Master maneuvers** to put the grouped row back on every actor.
 ## Moved to KG UI
 
 The chat card styling (dark chat cards, calmer roll colors, result-colored borders) and the sidebar options (never collapse, width, hidden tabs) that KG QoL had from 1.5.0 to 1.6.3 are now in the **KG UI** module. KG UI copies their settings over the first time it loads, so install it alongside this version.

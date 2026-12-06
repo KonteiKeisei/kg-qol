@@ -1,5 +1,8 @@
 # KG QoL changelog
 
+## 1.12.25
+
+- One-click Battle Master maneuvers: Chris's Premades' grouped **Maneuvers** damage bonus (a search box under one row, which picking a maneuver doesn't tick) is split into one row per maneuver. Each row adds the superiority die and spends one when the maneuver fires. Applied to every world actor on load and to maneuvers as they're added. The new setting is on by default; switching it off puts the grouped row back.
 ## 1.12.24
 
 - Flash Token Bar: Alt+click a portrait to go to the token. On another level (Foundry 14) that level comes into view with the token selected and centred, the way a click in Foundry's Placeables tab does; on this level the map pans to it. Alt+Shift+click keeps the other picks. A plain click only picks now (no pan); right-click and double-click (opens the sheet) are Flash's own. Replaces 1.12.22's level switch, which waited for a selection that never came through.
