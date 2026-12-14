@@ -12,7 +12,9 @@ const actorMethod = {
 const flash = () => game.modules.get(FLASH)?.api ?? globalThis.FlashAPI;
 const epic = () => ui.EpicRolls5e;
 const flashSetting = key => game.settings.get(FLASH, key);
-const publicRoll = () => CONST.DICE_ROLL_MODES.PUBLIC;
+// dnd5e 6 uses chat message modes. Flash also supports legacy dice roll modes.
+const publicRoll = () => CONFIG.ChatMessage?.modes?.public ? "public" : CONST.DICE_ROLL_MODES?.PUBLIC ?? "publicroll";
+const isPublic = mode => mode === "public" || mode === "publicroll";
 const patched = new WeakSet();
 let presenting = false;
 let bannerRequest = 0;
@@ -261,51 +263,207 @@ async function applyBanner(path = game.settings.get(KG, "epicRollBanner")) {
 }
 
 Hooks.once("ready", () => {
+  void connectFlash();
   for (const [key, control] of Object.entries(appearance)) {
     applyAppearance(control, game.settings.get(KG, key));
   }
   applyBannerFit(game.settings.get(KG, "epicRollBannerFit"));
   applyBanner();
   if (game.modules.get(EPIC)?.active && epic()?.EpicRoll) patchEpic(epic().EpicRoll.prototype);
+  else if (game.user.isGM) trace("Epic class unavailable at ready");
+  if (game.user.isGM && game.modules.get(FLASH)?.active) trace("Ready", {
+    flash: game.modules.get(FLASH).version, epic: game.modules.get(EPIC)?.version,
+    system: game.system?.version, publicMode: publicRoll(), ...settingsSnapshot()
+  });
+});
+
+let lastDecision = 0;
+function trace(reason, details = {}) {
+  if (reason.startsWith("Using Flash:") || reason.startsWith("Group choice:")) {
+    lastDecision = Date.now();
+    if (game.user?.isGM && details.count >= 2 && reason.startsWith("Using Flash:") && game.modules.get(EPIC)?.active) {
+      ui.notifications.info?.("KG Epic | " + reason + (details.rollMode ? " (" + details.rollMode + ")" : ""));
+    }
+  }
+  console.info("KG QoL | Flash Epic | " + reason, details);
+}
+
+function settingsSnapshot() {
+  const values = {};
+  for (const key of ["public-player-roll-messages", "skip-roll-dialog", "group-roll-enabled",
+    "group-roll-result-mode", "group-roll-npc-hidden"]) {
+    try { values[key] = flashSetting(key); }
+    catch { values[key] = "unavailable"; }
+  }
+  return values;
+}
+
+// Also record requests that never passed through a configuration dialog.
+// Do not intercept chat creation: Flash may already have sent player requests.
+Hooks.on("createChatMessage", (message, _options, userId) => {
+  if (!game.user.isGM || userId !== game.user.id) return;
+  const flags = message.flags?.[FLASH];
+  const data = flags?.rollData;
+  if (!flags?.isGroupRoll || data?.allRolled || data?.results?.length < 2) return;
+  if (game.modules.get(EPIC)?.active && !flags.isContestedRoll && data?.results?.length >= 2 &&
+      Date.now() - lastDecision > 5000) {
+    ui.notifications.info?.("KG Epic | Flash posted a group card without a recent chooser decision.");
+  }
+  trace("Flash posted a group request", { count: data?.results?.length, ...settingsSnapshot() });
 });
 
 function canOffer(entries, rollMode) {
-  return game.user.isGM && game.modules.get(FLASH)?.active && game.modules.get(EPIC)?.active &&
-    epic()?.Socket?.dispatchEpicRoll && flash()?.calculateGroupRoll &&
-    rollMode === publicRoll() && entries.length >= 2 &&
-    entries.every(entry => entry.key && (entry.type in requestType || entry.type === "dice") &&
-      !entry.hidden) &&
-    new Set(entries.map(entry => entry.actor.uuid)).size === entries.length;
+  const reject = reason => {
+    trace("Using Flash: " + reason, { rollMode, count: entries.length, type: entries[0]?.type });
+    return false;
+  };
+  if (!game.user.isGM) return reject("GM required");
+  if (!game.modules.get(FLASH)?.active) return reject("Flash inactive");
+  if (!game.modules.get(EPIC)?.active) return reject("Epic inactive");
+  if (typeof epic()?.Socket?.dispatchEpicRoll !== "function") return reject("missing dispatchEpicRoll");
+  if (typeof flash()?.calculateGroupRoll !== "function") return reject("missing calculateGroupRoll");
+  if (!isPublic(rollMode)) return reject("roll mode is not explicitly public");
+  if (entries.length < 2) return reject("too few participants");
+  if (entries.some(e => !e.actor?.uuid)) return reject("missing actor UUID");
+  if (entries.some(e => e.hidden)) return reject("hidden participant");
+  if (entries.some(e => !e.key)) return reject("missing roll key");
+  if (entries.some(e => !Object.hasOwn(requestType, e.type) && e.type !== "dice")) return reject("unsupported roll type");
+  if (new Set(entries.map(e => e.actor.uuid)).size !== entries.length) return reject("duplicate actor");
+  return true;
 }
 
-function participant(actor, type, key, tokenId = actor.token?.id ?? null) {
+function participant(actor, type, key, tokenId = actor?.token?.id ?? null) {
   const token = tokenId ? canvas.tokens?.get(tokenId)?.document : null;
   return {
-    actor, type: type.toLowerCase(), key, tokenId,
-    hidden: Boolean((token ?? actor.token)?.hidden),
-    name: token?.name ?? actor.name
+    actor, type: String(type ?? "").toLowerCase(), key, tokenId,
+    hidden: Boolean(token?.hidden || actor?.token?.hidden),
+    name: token?.name ?? actor?.name
   };
 }
 
-// Flash uses unexported ApplicationV2 classes. Use the actual configured dialog
-// instances so the standard Flash submit and validation paths still run.
-Hooks.on("renderApplicationV2", app => {
-  if (!game.user.isGM || !epic()?.requestRoll || patched.has(app)) return;
+// Flash 1.30.9 exports RollHelpers under a generated name. Use the same
+// module URL the browser already loaded, including any version query.
+const managedConfigs = new WeakSet();
+const modeConfigs = new WeakSet();
+async function connectFlash() {
+  if (!game.user?.isGM || !game.modules.get(FLASH)?.active || !game.modules.get(EPIC)?.active) return;
+  const path = "/modules/flash-rolls-5e/scripts/flash-rolls-5e.js";
+  const matches = url => {
+    if (!url) return false;
+    const parsed = new URL(url);
+    return parsed.origin === window.location.origin && parsed.pathname.endsWith(path);
+  };
+  const url = Array.from(document.scripts ?? [], script => script.src).find(matches)
+    ?? globalThis.performance?.getEntriesByType?.("resource").find(entry => matches(entry.name))?.name;
+  if (!url) return trace("Flash bundle URL unavailable, using render hooks");
+  try {
+    const bundle = await import(url);
+    const helpers = Object.values(bundle).find(value => typeof value?.triggerRollDialog === "function"
+      && typeof value.processDialogResult === "function" && typeof value.determineRollMode === "function");
+    if (!helpers) return trace("Flash dialog helpers unavailable, using render hooks");
+    patchFlashDialogs(helpers);
+  } catch (error) {
+    console.warn("KG QoL | Flash Epic | Could not attach to Flash, using render hooks", error);
+  }
+}
+Hooks.once("flash-rolls-5e.ready", connectFlash);
 
-  if (app.id === "flash5e-contested-roll-dialog" && typeof app._executeContestedRolls === "function") {
+// Flash prepends Player's Choice and assigns the legacy publicroll value.
+// In dnd5e 6 the field offers public, so no option matches and the browser
+// selects the first option. Correct the field before rendering, never on submit.
+function patchModeField(DialogClass) {
+  const proto = DialogClass?.prototype;
+  const prepare = proto?._prepareConfigurationContext;
+  if (typeof prepare !== "function" || patched.has(proto)) return;
+  proto._prepareConfigurationContext = async function (context, ...args) {
+    const result = await prepare.call(this, context, ...args);
+    if (!modeConfigs.has(this.config) || !game.user.isGM) return result;
+    const field = (result ?? context).fields?.find(field => field.name === "rollMode");
+    if (!isPublic(field?.value) || !flashSetting("public-player-roll-messages")) return result;
+
+    // Preserve an explicit request mode or a GM selection across rerenders.
+    const mode = this.message?.rollMode;
+    const modes = field.options.map(option => option.value);
+    const current = { publicroll: "public", gmroll: "gm", blindroll: "blind", selfroll: "self" };
+    const selected = modes.includes(mode) ? mode : current[mode];
+    if (modes.includes(selected) && selected !== field.value) {
+      trace("Corrected Flash roll mode field", { previous: field.value, selected });
+      field.value = selected;
+    } else if (!modes.includes(selected) && modes.includes("playerchoice")) {
+      trace("Unknown request mode, keeping player choice", { mode });
+      field.value = "playerchoice";
+    }
+    return result;
+  };
+  patched.add(proto);
+}
+
+function patchFlashDialogs(helpers) {
+  if (patched.has(helpers)) return;
+  const original = helpers.triggerRollDialog;
+  helpers.triggerRollDialog = async function (...args) {
+    const [, config, message, options] = args;
+    if (!game.user.isGM || !config || !Array.isArray(options?.actors) || options.actors.length < 2 ||
+        !options.rollTypeString) return original.apply(this, args);
+    managedConfigs.add(config);
+    const restricted = message?.data?.blind || message?.data?.whisper?.length;
+    if (!restricted && !options.groupRollId && !options.fromMidiWorkflow && !options.workflowId &&
+        !options.originMessageId && !options.isContestedRoll) {
+      modeConfigs.add(config);
+      patchModeField(args[0]);
+    }
+    const result = await original.apply(this, args);
+    if (!result?.rolls?.length) {
+      trace("Flash dialog canceled or empty");
+      return result;
+    }
+    // Flash reads this result before it creates chat or sends any requests.
+    // An empty roll list is its normal cancellation signal.
+    if (restricted) {
+      trace("Using Flash: restricted message", { count: options.actors.length });
+      return result;
+    }
+    const mode = result.message?.rollMode;
+    const decision = await groupDecision(result, options, mode);
+    if (!decision) return result;
+    if (decision.choice === "epic") await runPresentation(decision.entries, decision.config);
+    return { ...result, rolls: [] };
+  };
+  patched.add(helpers);
+  trace("Connected to Flash dialog results");
+}
+
+Hooks.on("renderRollConfigurationDialog", interceptDialog);
+Hooks.on("renderApplicationV2", interceptDialog);
+
+function interceptDialog(app) {
+  if (patched.has(app)) return;
+  const contested = app.id === "flash5e-contested-roll-dialog";
+  if (!contested && !app.rollTypeString && !app.options?.rollTypeString &&
+      !app.options?.classes?.includes?.("gm-roll-config") &&
+      !(Array.isArray(app.actors) && typeof app.constructor.initConfiguration === "function")) return;
+  if (!game.user?.isGM) return trace("Using Flash: GM required");
+
+  if (contested) {
+    if (typeof app._executeContestedRolls !== "function") return trace("Using Flash: missing contested handler");
     patched.add(app);
     const normal = app._executeContestedRolls;
     let choosing = false;
     app._executeContestedRolls = async function (config) {
-      if (choosing) return;
+      if (choosing) return trace("Ignored repeated contested submission");
       const entries = config.actors.map(row => {
-        const [type, key] = row.rollType.split(/:(.*)/s);
+        const [type, key] = (row.rollType ?? "").split(/:(.*)/s);
         return participant(row.actor, type, key, row.tokenId);
       });
-      if (entries.length !== 2 || !canOffer(entries, config.rollMode)) return normal.call(this, config);
+      if (entries.length !== 2) {
+        trace("Using Flash: expected two contestants", { count: entries.length });
+        return normal.call(this, config);
+      }
+      if (!canOffer(entries, config.rollMode)) return normal.call(this, config);
       choosing = true;
       try {
         const choice = await choosePresentation(entries, config.hideNpcNames);
+        trace("Contested choice: " + (choice || "cancel"));
         if (choice === "flash") return await normal.call(this, config);
         if (choice === "epic") {
           await this.close();
@@ -318,42 +476,70 @@ Hooks.on("renderApplicationV2", app => {
     return;
   }
 
-  if (typeof app.constructor.initConfiguration !== "function" || typeof app._finalizeRolls !== "function" ||
-      !app.rollTypeString || !Array.isArray(app.actors) || app.actors.length < 2) return;
-  if (app.options.groupRollId || app.options.fromMidiWorkflow) return;
+  if (managedConfigs.has(app.config)) return;
+  if (typeof app.constructor.initConfiguration !== "function") return trace("Using Flash: missing initConfiguration");
+  if (typeof app._finalizeRolls !== "function") return trace("Using Flash: missing _finalizeRolls");
+  if (typeof app.close !== "function") return trace("Using Flash: missing close");
+  if (app.options?.groupRollId) return trace("Using Flash: existing group request");
+  if (app.options?.fromMidiWorkflow || app.options?.workflowId) return trace("Using Flash: Midi workflow");
   patched.add(app);
+  trace("Intercepted configuration dialog", { count: app.actors?.length, type: app.rollTypeString });
 
   const close = app.close;
   let choosing = false;
   app.close = async function (...args) {
-    if (choosing) return;
-    if (!args[0]?.dnd5e?.submitted) return close.apply(this, args);
-    const roll = this.rolls?.[0];
-    if (!roll) return close.apply(this, args);
-
-    const entries = this.actors.map(actor => participant(actor, this.rollTypeString, this.rollKey));
-    if (!canOffer(entries, this.message?.rollMode)) return close.apply(this, args);
-
+    if (choosing) return trace("Ignored repeated group submission");
+    const fallback = reason => {
+      trace("Using Flash: " + reason);
+      return close.apply(this, args);
+    };
+    if (!args[0]?.dnd5e?.submitted) return fallback("dialog closed without submission");
     choosing = true;
     try {
-      const choice = await choosePresentation(entries);
-      if (choice === "flash") return await close.apply(this, args);
-      const config = {
-        dc: Number(roll.options?.target) || null,
-        advantage: roll.options?.advantageMode === CONFIG.Dice.D20Roll.ADV_MODE.ADVANTAGE,
-        disadvantage: roll.options?.advantageMode === CONFIG.Dice.D20Roll.ADV_MODE.DISADVANTAGE,
-        situational: roll.data?.situational,
-        ability: this.config?.ability
-      };
-      // A non-submit close clears the system's rolls before Flash's close listener reads them.
+      const decision = await groupDecision(this, this.options ?? {}, this.message?.rollMode);
+      if (!decision) return await close.apply(this, args);
       const closed = await close.call(this, { ...args[0], dnd5e: { ...args[0].dnd5e, submitted: false } });
-      if (choice === "epic") await runPresentation(entries, config);
+      if (decision.choice === "epic") await runPresentation(decision.entries, decision.config);
       return closed;
     } finally {
       choosing = false;
     }
   };
-});
+}
+
+async function groupDecision(result, options, mode) {
+  const actors = result.actors ?? options.actors;
+  const fallback = reason => trace("Using Flash: " + reason, { count: actors?.length, rollMode: mode });
+  if (options.groupRollId) return fallback("existing group request");
+  if (options.fromMidiWorkflow || options.workflowId) return fallback("Midi workflow");
+  if (options.isContestedRoll || options.originMessageId) return fallback("linked request");
+  const roll = result.rolls?.[0];
+  if (!roll) return fallback("no finalized roll");
+  if (!Array.isArray(actors)) return fallback("missing participant list");
+  const type = result.rollTypeString || options.rollTypeString;
+  if (!type) return fallback("missing roll type");
+  const kind = requestType[type.toLowerCase()];
+  const abilityRoll = kind === "check" || kind === "save";
+  const key = result.rollKey || options.rollKey || (abilityRoll ? result.config?.ability : null);
+  const entries = actors.map(actor => participant(actor, type, key));
+  if (result.message?.data?.blind || result.message?.data?.whisper?.length) return fallback("restricted message");
+  if (!canOffer(entries, mode)) return;
+  if (abilityRoll) trace("Ability request", {
+    rollMode: mode, key, configured: Boolean(CONFIG.DND5E?.abilities?.[key]),
+    missingOnActors: actors.filter(actor => !actor.system?.abilities?.[key]).length
+  });
+  const choice = await choosePresentation(entries);
+  trace("Group choice: " + (choice || "cancel"));
+  if (choice === "flash") return;
+  const config = {
+    dc: Number(roll.options?.target) || null,
+    advantage: roll.options?.advantageMode === CONFIG.Dice.D20Roll.ADV_MODE.ADVANTAGE,
+    disadvantage: roll.options?.advantageMode === CONFIG.Dice.D20Roll.ADV_MODE.DISADVANTAGE,
+    situational: roll.data?.situational,
+    ability: result.config?.ability
+  };
+  return { choice, entries, config };
+}
 
 async function choosePresentation(entries, hideNpcNames = false) {
   const clients = game.users.filter(user => user.active && !user.isGM);
@@ -361,6 +547,7 @@ async function choosePresentation(entries, hideNpcNames = false) {
     (hideNpcNames && actor.type === "npc") ||
     (flashSetting("group-roll-npc-hidden") &&
       clients.some(user => !actor.testUserPermission(user, CONST.DOCUMENT_OWNERSHIP_LEVELS.LIMITED))));
+  trace("Opening chooser", { visibilityWarning: hiddenFromPlayers });
   return foundry.applications.api.DialogV2.wait({
     window: { title: "Roll presentation" },
     content: hiddenFromPlayers
@@ -388,6 +575,7 @@ function calculate(options, totals, actors) {
 
 async function runPresentation(entries, config) {
   if (presenting || epic()._currentRoll) {
+    trace("Epic already open");
     ui.notifications.warn("An Epic Roll is already open. Finish it before starting another.");
     return;
   }
@@ -433,7 +621,7 @@ async function runPresentation(entries, config) {
     void dispatch.catch(error => console.warn("KG QoL | Epic launch acknowledgment failed", error));
     if (!session?.rollData.options.kgFlash) throw new Error("Epic did not start a local session.");
     const outcome = await session.promise;
-    if (outcome?.canceled) return;
+    if (outcome?.canceled) return trace("Epic session canceled");
     if (!outcome?.results || outcome.results.length !== entries.length) throw new Error("Epic returned an incomplete set of results.");
     await postResult(entries, options, outcome.results);
   } catch (error) {
@@ -542,7 +730,7 @@ function patchEpic(proto) {
         }, { configure }, { rollMode: publicRoll(), create: false });
         result = Array.isArray(result) ? result[0] : result;
       }
-      if (!result) return;
+      if (!result) return trace("Participant roll canceled or empty");
       if (game.dice3d) {
         try {
           await game.dice3d.showForRoll(result, game.user, true);
@@ -551,7 +739,11 @@ function patchEpic(proto) {
         }
       }
       epic().Socket.updateEpicRoll({
-        uuid, value: result.total, rollData: result.toJSON(),
+        uuid, value: result.total, rollKey: type + "." + key,
+        // Epic 7 extracts rollData.roll in resolveRoll. Older releases return rollData directly.
+        rollData: typeof epic().EpicRoll.getChoices === "function"
+          ? { result: result.total, roll: result.toJSON(), criticalSuccess: result.isCritical, criticalFailure: result.isFumble }
+          : result.toJSON(),
         isCritical: result.isCritical, isFumble: result.isFumble
       });
     } catch (error) {
@@ -755,7 +947,7 @@ async function postResult(entries, options, results) {
     if (result) {
       data.groupResult = { ...result, complete: true };
       data.groupSummary = result.details?.summary;
-    }
+    } else trace("Flash returned no group calculation");
   }
   const id = foundry.utils.randomID();
   data.messageId = id;

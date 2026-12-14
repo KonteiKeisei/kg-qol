@@ -1,5 +1,38 @@
 # KG QoL changelog
 
+## 1.12.33
+
+- Faster setting lookups. Foundry searched every saved setting on each game.settings.get; KG QoL keeps an index so each lookup is direct. Flash Token Bar renders and level changes read settings often. Client setting "Faster setting lookups" turns it off.
+- Flash trim reads its own on/off switch once instead of on every Flash setting read.
+
+## 1.12.32
+
+- Fix Flash's Always Public default for group requests on Foundry v14. The GM dialog now selects Public instead of falling back to Player's Choice. Explicit privacy choices are preserved.
+
+## 1.12.31
+
+- Check Flash's submitted group roll before it creates a chat card, even if the dialog render hooks were missed. Show the GM why a request went to Flash.
+
+## 1.12.30
+
+- Offer Epic for both public roll modes in Flash group requests. Log chooser fallbacks and send completed rolls in the format Epic Rolls 7 expects.
+
+## 1.12.29
+
+- When a GM opens a scene, repair tokens whose original Actor is missing if exactly one sidebar Actor matches the token name. Report repairs and open an Actor picker for unresolved tokens. Scenes without orphaned tokens stay silent.
+
+## 1.12.28
+
+- Better Levels on gridless scenes has a **Draw Freeform Stair** option. Trace the stair artwork with the mouse to create a polygon Region with a Change Level behavior between the selected floors.
+
+## 1.12.27
+
+- Correct Better Levels 2.1.3 stair and ladder geometry on gridless Foundry v14 scenes. Stair Paint uses the scene's configured grid size for its invisible placement squares, and Rectangle stairs draw treads over their region.
+
+## 1.12.26
+
+- Tidy hover roll details read the current dnd5e 6 fields for proficiency and ability, skill, tool, initiative, death save and concentration bonuses. Older dnd5e versions retain their original field paths. Fixes the compatibility warnings when hovering checks and saves.
+
 ## 1.12.25
 
 - One-click Battle Master maneuvers: Chris's Premades' grouped **Maneuvers** damage bonus (a search box under one row, which picking a maneuver doesn't tick) is split into one row per maneuver. Each row adds the superiority die and spends one when the maneuver fires. Applied to every world actor on load and to maneuvers as they're added. The new setting is on by default; switching it off puts the grouped row back.

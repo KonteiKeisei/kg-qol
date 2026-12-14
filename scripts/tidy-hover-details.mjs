@@ -213,6 +213,9 @@ function visionDetails(actor) {
   return lines.length ? ["Vision and senses", lines] : null;
 }
 
+// dnd5e 6 moved roll data. Branch before reading legacy fields: their getters log warnings.
+const modernRollData = () => Number.parseInt(game.system.version, 10) >= 6;
+
 function concentrationDetails(actor) {
   const c = actor.system.attributes.concentration;
   if (!c) return null;
@@ -226,7 +229,7 @@ function concentrationDetails(actor) {
     "Concentrating: " + (names.join(", ") || "none"),
     "Capacity: " + effects.length + " / " + c.limit,
     "Save: " + signed(c.save) + " (" + labelAbility(c.ability || CONFIG.DND5E.defaultAbilities.concentration) + ")",
-    contribution("Concentration bonus", c.bonuses?.save)
+    contribution("Concentration bonus", (modernRollData() ? c.roll?.bonus : c.bonuses?.save))
   ];
   if (typeof actor.getConcentrationDC === "function") {
     lines.push("Damage save DC: half damage rounded down (minimum " + actor.getConcentrationDC(0) + ").");
@@ -275,8 +278,11 @@ function rollDetails(actor, target, saveAbility) {
   const rollAdjustments = {};
   actor.addRollExhaustion?.([], rollAdjustments);
   const exhaustion = contribution("Exhaustion", rollAdjustments.exhaustion);
-  const { abilities, attributes, bonuses, skills, tools } = actor.system;
-  const global = bonuses?.abilities;
+  const { abilities, attributes, skills, tools } = actor.system;
+  const modern = modernRollData();
+  const global = modern ? actor.system.rolls?.ability : actor.system.bonuses?.abilities;
+  const globalBonus = kind => modern ? global?.[kind]?.bonus : global?.[kind];
+  const abilityBonus = (ability, kind) => modern ? ability?.[kind]?.roll?.bonus : ability?.bonuses?.[kind];
   const key = target.dataset.key ?? target.closest("[data-key]")?.dataset.key;
   if (type === "ability") {
     const id = saveAbility ?? target.dataset.ability;
@@ -286,9 +292,9 @@ function rollDetails(actor, target, saveAbility) {
     const kind = save ? "save" : "check";
     const lines = [
       labelAbility(id) + ": " + signed(ability.mod),
-      contribution("Proficiency", proficiencyTerm(ability[kind + "Prof"])),
-      contribution("Ability bonus", ability.bonuses?.[kind]),
-      contribution(save ? "Global save bonus" : "Global check bonus", global?.[kind]),
+      contribution("Proficiency", proficiencyTerm(modern ? ability[kind]?.prof : ability[kind + "Prof"])),
+      contribution("Ability bonus", abilityBonus(ability, kind)),
+      contribution(save ? "Global save bonus" : "Global check bonus", globalBonus(kind)),
       save && id === "dex" ? contribution("Cover", attributes.ac.cover) : "",
       exhaustion
     ];
@@ -300,9 +306,9 @@ function rollDetails(actor, target, saveAbility) {
     const lines = [
       labelAbility(id) + ": " + signed(init.mod),
       contribution("Proficiency", proficiencyTerm(init.prof)),
-      contribution("Initiative bonus", init.bonus),
-      contribution("Ability check bonus", abilities[id]?.bonuses?.check),
-      contribution("Global check bonus", global?.check),
+      contribution("Initiative bonus", (modern ? init.roll?.bonus : init.bonus)),
+      contribution("Ability check bonus", abilityBonus(abilities[id], "check")),
+      contribution("Global check bonus", globalBonus("check")),
       exhaustion
     ];
     if (game.settings.get("dnd5e", "initiativeScore") === "all") lines.push("Fixed initiative: " + init.score);
@@ -311,7 +317,7 @@ function rollDetails(actor, target, saveAbility) {
     return ["Initiative", lines];
   }
   if (type === "deathSave") {
-    const lines = ["Target DC 10", contribution("Death save bonus", attributes.death.bonuses?.save)];
+    const lines = ["Target DC 10", contribution("Death save bonus", (modern ? attributes.death.roll?.bonus : attributes.death.bonuses?.save))];
     if (actor.getFlag("dnd5e", "diamondSoul")) lines.push("Diamond Soul proficiency: " + signed(attributes.prof));
     return ["Death saving throw", lines];
   }
@@ -322,10 +328,10 @@ function rollDetails(actor, target, saveAbility) {
     return [kind === "tool" ? "Tool check" : "Skill check", [
       labelAbility(check.ability) + ": " + signed(ability?.mod ?? 0),
       contribution("Proficiency", proficiencyTerm(check.prof)),
-      contribution("Check-specific bonus", check.bonuses?.check),
-      contribution("Ability check bonus", ability?.bonuses?.check),
-      contribution("Global " + kind + " bonus", global?.[kind]),
-      contribution("Global check bonus", global?.check),
+      contribution("Check-specific bonus", (modern ? check.roll?.bonus : check.bonuses?.check)),
+      contribution("Ability check bonus", abilityBonus(ability, "check")),
+      contribution("Global " + kind + " bonus", globalBonus(kind)),
+      contribution("Global check bonus", globalBonus("check")),
       exhaustion
     ]];
   }

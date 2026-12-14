@@ -16,6 +16,8 @@ Turn it off in **Configure Settings > KG QoL > Guided Active Effect changes**.
 
 In a Tidy 5e Quadrone character sheet, open **Character > Character Traits** and hover or focus the gold wand next to a spellcasting class. Click to pin the table and press Escape to dismiss it. The table highlights the current class level and shows the slots granted by that class's progression in isolation. Subclass-granted casting and separate slot types such as Pact Magic use the progression configured by dnd5e.
 
+Tidy hover roll details use the current roll fields on dnd5e 6 and the original fields on older systems, without reading deprecated compatibility getters.
+
 ## Tidy 5e vehicle sheet saves again
 
 From 13.8.0, Tidy 5e's Quadrone vehicle sheet throws `_onChangeInputDelta is not a function` when you edit currency, so nothing is saved. This module sends those edits to the handler Tidy's other sheets use, so plain values and math such as `+1000` or `-50` both work. Crew quantities still use Tidy's own code. Tidy's files are not changed, and the fix turns itself off once Tidy no longer has the bug. There is no setting.

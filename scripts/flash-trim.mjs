@@ -74,7 +74,15 @@ const FIELDSETS = ["removeTemplate", "addMacrosToFolder", "compactActivityCards"
 const flashOn = () => !!game.modules.get(FLASH)?.active;
 let rawGet = null; // game.settings.get before the wrap: the stored values
 const read = (namespace, key) => { try { return (rawGet ?? game.settings.get).call(game.settings, namespace, key); } catch { return undefined; } };
-const trimOn = () => read(MODULE_ID, "flashTrim") !== false;
+// The switch needs a reload to change, so it is read once. Reading it on every one of Flash's setting
+// reads doubled the cost of each lookup (1.12.33).
+let trimCache;
+const trimOn = () => {
+  if (trimCache !== undefined) return trimCache;
+  const value = read(MODULE_ID, "flashTrim");
+  if (typeof value === "boolean") trimCache = value; // only a real answer is kept, never a failed read
+  return value !== false;
+};
 const trimLayout = (layout) => {
   if (!layout || typeof layout !== "object") return layout;
   const out = foundry.utils.deepClone(layout);

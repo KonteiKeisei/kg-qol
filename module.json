@@ -2,7 +2,7 @@
   "id": "kg-qol",
   "title": "KG QoL",
   "description": "Small quality of life fixes. Keeps token effect icons (including Custom D&D 5e radial ones) in proportion on tiny tokens. Redesigns Monk's TokenBar's Request Roll window, applies KG's Monk's TokenBar settings once per world and device, and adds a leader-with-help group result to its roll requests. Resets Tenacity after a rest a player completes. Repairs broken effect origins that crash Chris's Premades' turn automation. Makes Chris's Premades' Battle Master maneuvers one-click damage bonuses. (The chat card styling and sidebar options moved to KG UI.)",
-  "version": "1.12.25",
+  "version": "1.12.33",
   "compatibility": {
     "minimum": "13",
     "verified": "14",
@@ -29,9 +29,12 @@
   },
   "socket": true,
   "esmodules": [
+    "scripts/settings-index.mjs",
     "scripts/gamepads.mjs",
     "scripts/main.mjs",
+    "scripts/better-levels-gridless.mjs",
     "scripts/effect-origins.mjs",
+    "scripts/orphaned-tokens.mjs",
     "scripts/one-click-maneuvers.mjs",
     "scripts/guided-effects.mjs",
     "scripts/tidy-spell-progression.mjs",
