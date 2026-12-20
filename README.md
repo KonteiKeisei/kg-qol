@@ -89,6 +89,17 @@ The GM can pick another leader from the card. Rerolls and Tenacity changes are c
 
 The Polyglot patch that was here (1.4.0 to 1.7.0) only mattered with Flash Rolls group rolls and has been removed.
 
+## Epic group rolls from Flash: passing the lead
+
+When the GM runs a Flash group roll in Epic Rolls with Flash's "Leader with help" mode, the best bonus leads and everyone else waits until the leader has rolled. The leader's card has a **Pass lead** button, seen by the actor's owner and the GM. Use it when the best bonus is not the best choice, for example a character who rolls at disadvantage in sunlight.
+
+- The lead goes to the next best bonus (the same order Flash uses, first on a tie). The new leader can pass too.
+- The one who passed shows "Passed lead" and rolls as a helper once the new leader has rolled.
+- The button goes away once the leader starts rolling, and when nobody else is left to lead.
+- The chat card scores the new leader. Every client sees the change at once.
+
+This applies to KG's Epic group rolls only. Flash's own card ("Roll normally") and KG Realms skill challenges still pick the best bonus.
+
 ## Tenacity resets after a player's rest (Tenacity patch)
 
 **The problem.** Tenacity's Motes never reset on a long rest requested through Rest Recovery or a KG Realms camp.

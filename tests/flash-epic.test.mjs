@@ -41,17 +41,22 @@ function fixture(mode, choice = "flash", expectedKey = "san") {
       session.promise = new Promise(resolve => { session.resolve = resolve; });
     }
   }};
+  const calls = [], sockets = {}, emitted = [];
   const flash = { calculateGroupRoll(config) {
     assert.equal(config.method, 3);
     assert.equal(config.rollKey, expectedKey);
-    return { details: { leaderActorId: "Bo" } };
+    calls.push(config);
+    // Like Flash: the best bonus among `actors` leads, first on a tie.
+    const best = config.actors.reduce((a, b) => (b.system.abilities.san.mod > a.system.abilities.san.mod ? b : a));
+    return { success: true, details: { leaderActorId: best.id } };
   }};
   const game = {
     user: { isGM: true, id: "gm" }, users: [], actors: new Map(actors.map(a => [a.id, a])),
     modules: new Map([["flash-rolls-5e", { active: true, api: flash }], ["epic-rolls-5e", { active: true }]]),
     settings: { get: (_, key) => ({ epicRollBanner: "", "group-roll-result-mode": 3,
       "public-player-roll-messages": true, "group-roll-npc-hidden": true })[key] },
-    i18n: { localize: key => key }
+    i18n: { localize: key => key },
+    socket: { on: (name, fn) => { sockets[name] = fn; }, emit: (name, data) => emitted.push([name, data]) }
   };
   const register = (key, fn) => { hooks[key] = fn; };
   const patchDialogs = vm.runInNewContext(source + '\npatchFlashDialogs', {
@@ -72,8 +77,37 @@ function fixture(mode, choice = "flash", expectedKey = "san") {
     message: { rollMode: mode }, rollTypeString: "abilitycheck", rollKey: "san",
     rolls: [{ options: { target: 12 } }], close: options => closes.push(options.dnd5e.submitted)
   };
-  return { patchDialogs, hooks, app, game, epic, actors, logs, dialogs, closes, cards, requests, errors };
+  return { patchDialogs, hooks, app, game, epic, actors, logs, dialogs, closes, cards, requests, errors, calls, sockets, emitted };
 }
+
+test("the leader can pass the lead to the next best bonus", async () => {
+  const f = fixture("public", "epic");
+  f.hooks.renderApplicationV2(f.app);
+  const done = f.app.close(submitted);
+  await new Promise(resolve => setImmediate(resolve));
+  const options = f.requests[0].options.kgFlash;
+  assert.deepEqual([...options.ranking], ["Actor.Bo", "Actor.Jacques"]);
+  assert.equal(options.leader, "Actor.Bo");
+  const session = f.epic._currentRoll;
+  const card = uuid => ({ dataset: { uuid }, querySelector: () => null });
+  // Before the pass, Jacques cannot roll ahead of the leader.
+  await session.roll({ currentTarget: { closest: () => card("Actor.Jacques") } });
+  assert.equal(session.results.length, 0);
+  f.sockets["module.kg-qol"]({ action: "epicPassLead", session: "other", uuid: "Actor.Bo" });
+  assert.equal(options.leader, "Actor.Bo");
+  f.sockets["module.kg-qol"]({ action: "epicPassLead", session: options.session, uuid: "Actor.Bo" });
+  assert.equal(options.leader, "Actor.Jacques");
+  assert.deepEqual([...options.passed], ["Actor.Bo"]);
+  await session.roll({ currentTarget: { closest: () => card("Actor.Jacques") } });
+  await session.roll({ currentTarget: { closest: () => card("Actor.Bo") } });
+  await done;
+  assert.deepEqual(f.errors, []);
+  assert.equal(f.cards.length, 1);
+  // The chat card scores Jacques as the only leader candidate; Bo still counts as help.
+  const last = f.calls.at(-1);
+  assert.deepEqual(last.actors.map(a => a.id), ["Jacques"]);
+  assert.deepEqual(last.rollResults.map(r => r.actorId), ["Bo", "Jacques"]);
+});
 
 test("public Sanity with Leader with Help produces one completed Epic 7 card", async () => {
   const f = fixture("public", "epic");

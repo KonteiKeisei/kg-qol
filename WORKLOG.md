@@ -3,11 +3,23 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-14 12:10 | Claude | done
+Task: Epic group roll (Flash, leader with help): the leader can pass the lead; the next in line by bonus leads. 1.12.35.
+Files: scripts/flash-epic.mjs, styles/flash-epic.css, tests/flash-epic.test.mjs, module.json, CHANGELOG.md, README.md, dist/kg-qol v1.12.35.zip
+Result: Built 1.12.35 (39 files, same layout as 1.12.34). 69 tests pass (new pass-lead test). Pass lead button on the leader's Epic card (owner or GM); ranking shipped in kgFlash, passes synced on module.kg-qol socket; calculate() sends only the current leader as Flash's candidate so the chat card scores the new leader. Tested in kg-scratch with GM + Test Player: player passed Renwick (+10), Galadin led on both clients, card scored 14 + 2 = 16 vs DC 12. kg-scratch Epic Rolls and Ripper's System Abstraction restored to disabled. Also updated local third-party modules at the user's request (3ds-atlas, calendaria, ddb-importer, baileywiki-content, epic-rolls-5e 7.0.3, instant-range); kg-* and item-piles (junction) skipped. Copied to local Data/modules. No commit.
+Left: Install on live. Epic 7.0.3 requires ripper-system-abstraction enabled. KG Realms challenges (own Epic call) have no Pass lead yet.
+
+## 2026-12-14 10:40 | Claude | done
+Task: Perf: skip Tidy 5e's same-text theme rule swap on every sheet redraw (it forced a whole-page style re-check). 1.12.34.
+Files: scripts/tidy-theme-guard.mjs (new), tests/tidy-theme-guard.test.mjs (new), module.json, CHANGELOG.md, dist/kg-qol v1.12.34.zip
+Result: Built 1.12.34 (39 files). All 9 test files pass. Tested in local Foundry with the live module set: re-check after a redraw 77.6 -> 28.4 ms, HP update 298 -> 233 ms (97-item character); colour change applies and reverts, rule count stable. Client setting tidyThemeGuard (default on, reload). Copied to local Data/modules. No commit.
+Left: Install on live.
+
 ## 2026-12-14 04:20 | Claude | done
 Task: Perf: Flash Trim reads its own switch once; indexed world setting lookup (game.settings.get was a linear search). 1.12.33.
 Files: scripts/flash-trim.mjs, scripts/settings-index.mjs (new, first in esmodules), tests/settings-index.test.mjs (new), module.json, CHANGELOG.md, dist/kg-qol v1.12.33.zip
 Result: Built 1.12.33 (38 files, same layout as 1.12.32). All 8 test files pass; index matches core getSetting through add, duplicate, replace, delete, clear and _initialize refill. Client setting settingsIndex (default on, reload) turns it off. Console check: kg-depth-perception/tools/settings-index-check.js. No commit. Codex's uncommitted 1.12.26-1.12.32 changes are in this build and were left as they were. Not copied to Data/modules (still 1.12.25 there).
-Left: Live check 2026-12-14 passed: 2797 settings, 0 mismatches, 55940 lookups 1471.7 ms core vs 9.9 ms index. Still to do: a new perf trace on live.
+Left: Live check 2026-12-14 passed: 2797 settings, 0 mismatches, 55940 lookups 1471.7 ms core vs 9.9 ms index. Still to do: a new perf trace on live. Committed ba5275e at the user's request, including Codex's 1.12.26-1.12.32 work (user said commit it all).
 
 ## 2026-12-13 22:57 | Codex | done
 Task: Correct Flash public default in v14 before the GM submits.

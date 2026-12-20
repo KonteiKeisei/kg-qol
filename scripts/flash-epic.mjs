@@ -1,6 +1,7 @@
 const FLASH = "flash-rolls-5e";
 const EPIC = "epic-rolls-5e";
 const KG = "kg-qol";
+const SOCKET = `module.${KG}`;
 const requestType = {
   ability: "check", abilitycheck: "check", check: "check",
   save: "save", savingthrow: "save", skill: "skill", tool: "tool"
@@ -271,6 +272,11 @@ Hooks.once("ready", () => {
   applyBanner();
   if (game.modules.get(EPIC)?.active && epic()?.EpicRoll) patchEpic(epic().EpicRoll.prototype);
   else if (game.user.isGM) trace("Epic class unavailable at ready");
+  game.socket?.on(SOCKET, data => {
+    if (data?.action !== "epicPassLead") return;
+    const app = epic()?._currentRoll;
+    if (app && app.rollOptions?.kgFlash?.session === data.session) passLead(app, data.uuid);
+  });
   if (game.user.isGM && game.modules.get(FLASH)?.active) trace("Ready", {
     flash: game.modules.get(FLASH).version, epic: game.modules.get(EPIC)?.version,
     system: game.system?.version, publicMode: publicRoll(), ...settingsSnapshot()
@@ -565,12 +571,52 @@ function epicType(entry) {
   return entry.type === "dice" ? "custom.formula" : `${requestType[entry.type]}.${entry.key}`;
 }
 
-function calculate(options, totals, actors) {
+// Flash picks the leader only from `actors` but counts every result as help.
+// Once a ranking exists, the current leader is the only candidate, so a passed lead
+// scores the same on every client and on the chat card.
+function calculate(options, totals, actors, candidates = null) {
+  const lead = candidates ?? (options.ranking && options.leader ? actors.filter(actor => actor.uuid === options.leader) : actors);
   return flash().calculateGroupRoll({
     method: options.method, dc: options.dc, rollType: options.rollType, rollKey: options.rollKey,
-    actors: actors.map(actor => game.actors.get(actor.id) ?? actor),
+    actors: (lead.length ? lead : actors).map(actor => game.actors.get(actor.id) ?? actor),
     rollResults: actors.map(actor => ({ actorId: actor.id, actorName: actor.name, total: totals[actor.uuid] }))
   });
+}
+
+// Leader order by Flash's own rule (best bonus, first on a tie), one pick at a time.
+function leadRanking(options, actors) {
+  const empty = Object.fromEntries(actors.map(actor => [actor.uuid, 0]));
+  const ranking = [];
+  while (ranking.length < actors.length) {
+    const pool = actors.filter(actor => !ranking.includes(actor.uuid));
+    const id = calculate({ ...options, dc: options.dc ?? 0 }, empty, actors, pool)?.details?.leaderActorId;
+    const pick = pool.find(actor => actor.id === id);
+    if (!pick && !ranking.length) throw new Error("Flash could not select a group leader.");
+    ranking.push((pick ?? pool[0]).uuid);
+  }
+  return ranking;
+}
+
+const currentLeader = options => options.ranking.find(uuid => !options.passed.includes(uuid)) ?? options.ranking[0];
+
+// The leader's owner (or the GM) hands the lead to the next in line. Every client
+// applies the same pass, so the leader is derived the same way everywhere.
+function passLead(app, uuid) {
+  const options = app.rollOptions.kgFlash;
+  if (!options?.ranking || options.passed.includes(uuid) || Object.hasOwn(app._results, uuid)) return false;
+  options.passed.push(uuid);
+  options.leader = currentLeader(options);
+  trace("Lead passed", { from: uuid, to: options.leader });
+  if (app.element) refreshLeader(app);
+  return true;
+}
+
+function requestPass(app, uuid) {
+  const options = app.rollOptions.kgFlash;
+  const card = app.element?.querySelector(`.actor-card[data-uuid="${CSS.escape(uuid)}"]`);
+  if (uuid !== options?.leader || card?.dataset.kgRolling || !fromUuidSync(uuid)?.isOwner) return;
+  if (!passLead(app, uuid)) return;
+  game.socket.emit(SOCKET, { action: "epicPassLead", session: options.session, uuid });
 }
 
 async function runPresentation(entries, config) {
@@ -595,10 +641,10 @@ async function runPresentation(entries, config) {
       formulas: Object.fromEntries(entries.filter(entry => entry.type === "dice").map(entry => [entry.actor.uuid, entry.key]))
     };
     if (!config.contested && options.method === 3) {
-      const empty = Object.fromEntries(actors.map(actor => [actor.uuid, 0]));
-      const leaderId = calculate({ ...options, dc: options.dc ?? 0 }, empty, actors)?.details?.leaderActorId;
-      options.leader = actors.find(actor => actor.id === leaderId)?.uuid;
-      if (!options.leader) throw new Error("Flash could not select a group leader.");
+      options.ranking = leadRanking(options, actors);
+      options.passed = [];
+      options.session = foundry.utils.randomID();
+      options.leader = options.ranking[0];
     }
 
     const dispatch = epic().Socket.dispatchEpicRoll({
@@ -623,6 +669,9 @@ async function runPresentation(entries, config) {
     const outcome = await session.promise;
     if (outcome?.canceled) return trace("Epic session canceled");
     if (!outcome?.results || outcome.results.length !== entries.length) throw new Error("Epic returned an incomplete set of results.");
+    // Passes land on the session's copy of the options; the chat card must score the final leader.
+    const live = session.rollOptions?.kgFlash;
+    if (live?.ranking) Object.assign(options, { passed: [...live.passed], leader: live.leader });
     await postResult(entries, options, outcome.results);
   } catch (error) {
     console.error("KG QoL | Flash Epic Roll failed", error);
@@ -677,7 +726,9 @@ function patchEpic(proto) {
 
   proto.update = function (data) {
     const leader = this.rollOptions.kgFlash?.leader;
-    if (leader && data.uuid !== leader && !Object.hasOwn(this._results, leader)) return;
+    // A result from someone who just passed may cross the pass on the wire: keep it as help.
+    if (leader && data.uuid !== leader && !Object.hasOwn(this._results, leader) &&
+        !this.rollOptions.kgFlash.passed?.includes(data.uuid)) return;
     const result = update.call(this, data);
     refreshLeader(this);
     return result;
@@ -710,6 +761,7 @@ function patchEpic(proto) {
     const disadvantage = Boolean(card.querySelector(".dis.active"));
     const configure = event.shiftKey && !advantage && !disadvantage;
     card.dataset.kgRolling = "true";
+    card.querySelector(".kg-epic-pass")?.remove();
     epic().Socket.toggleRollButton({ uuid, rolling: true });
     try {
       let result;
@@ -893,20 +945,47 @@ function patchEpicAudio(proto) {
 }
 
 function refreshLeader(app) {
-  const leader = app.rollOptions.kgFlash?.leader;
+  const options = app.rollOptions.kgFlash;
+  const leader = options?.leader;
   if (!leader) return;
   const waiting = !Object.hasOwn(app._results, leader);
+  const passed = options.passed ?? [];
+  const canPass = waiting && Boolean(options.ranking) && fromUuidSync(leader)?.isOwner &&
+    options.ranking.some(uuid => uuid !== leader && !passed.includes(uuid));
+  const tag = (card, className, text) => {
+    let element = card.querySelector("." + className);
+    if (!text) return element?.remove();
+    if (!element) {
+      element = document.createElement("span");
+      element.className = className;
+      card.append(element);
+    }
+    element.textContent = text;
+  };
   for (const card of app.element.querySelectorAll(".actor-card[data-uuid]")) {
-    const isLeader = card.dataset.uuid === leader;
+    const uuid = card.dataset.uuid;
+    const isLeader = uuid === leader;
     card.classList.toggle("kg-epic-leader", isLeader);
     card.classList.toggle("kg-epic-waiting", waiting && !isLeader);
     card.inert = waiting && !isLeader;
-    if (isLeader && !card.querySelector(".kg-epic-leader-label")) {
-      const label = document.createElement("span");
-      label.className = "kg-epic-leader-label";
-      label.textContent = "Leader";
-      card.append(label);
-    }
+    tag(card, "kg-epic-leader-label", isLeader && "Leader");
+    tag(card, "kg-epic-passed-label", !isLeader && passed.includes(uuid) && !Object.hasOwn(app._results, uuid) && "Passed lead");
+    let button = card.querySelector(".kg-epic-pass");
+    if (isLeader && canPass && !card.dataset.kgRolling) {
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.className = "kg-epic-pass";
+        button.innerHTML = '<i class="fa-solid fa-share" inert></i> Pass lead';
+        button.title = "Let the next best bonus lead. You still roll to help.";
+        button.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          requestPass(app, uuid);
+        });
+        card.append(button);
+      }
+    } else button?.remove();
   }
 }
 

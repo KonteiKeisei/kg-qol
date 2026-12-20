@@ -74,6 +74,36 @@
   font-weight: bold;
 }
 
+.epic-roll-5e .kg-epic-passed-label {
+  position: absolute;
+  inset: auto 0 20%;
+  padding: 0.25rem;
+  background: #292a30;
+  color: #ddd;
+  text-align: center;
+}
+
+.epic-roll-5e .actor-card .kg-epic-pass {
+  position: absolute;
+  inset: auto 0.5rem 4%;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  color: #ffe4a8;
+  background: #201a13;
+  border: 1px solid #e1b66d;
+  border-radius: 4px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.epic-roll-5e .actor-card .kg-epic-pass:is(:hover, :focus-visible) {
+  background: #3a2e1f;
+}
+
 .epic-roll-5e .actor-card.kg-epic-waiting {
   opacity: 0.5;
 }

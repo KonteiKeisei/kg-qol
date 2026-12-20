@@ -1,5 +1,14 @@
 # KG QoL changelog
 
+## 1.12.35
+
+- Epic group rolls from Flash (Leader with help): the leader's card has a Pass lead button for the actor's owner and the GM. The next best bonus leads instead, and the one who passed rolls as a helper. The chat card scores the new leader. Useful when the best bonus rolls at disadvantage, such as Renwick in sunlight.
+- The Leader label now moves with the lead instead of staying on the first card.
+
+## 1.12.34
+
+- Faster Tidy 5e sheet redraws. Tidy removed and re-added each open sheet's theme colour rule on every redraw, even when the colours were the same, which made the browser re-check the style of the whole page (about 50 to 80 ms each time, on every client with a Tidy sheet open). KG QoL now skips the swap when the rule comes back unchanged. Real colour changes still apply. Client setting "Faster Tidy sheet redraws" turns it off.
+
 ## 1.12.33
 
 - Faster setting lookups. Foundry searched every saved setting on each game.settings.get; KG QoL keeps an index so each lookup is direct. Flash Token Bar renders and level changes read settings often. Client setting "Faster setting lookups" turns it off.
