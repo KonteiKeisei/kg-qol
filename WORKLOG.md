@@ -3,6 +3,12 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-20 | Claude | done
+Task: v14 mirrored tiles: frame beside the image after Mass Edit's H flip (anchor 0 -> 1 with scaleX -1). Convert old flipped tiles on scene load, fix H flips as they save. 1.12.36.
+Files: scripts/tile-mirror-fix.mjs (new), tests/tile-mirror-fix.test.mjs (new), module.json, CHANGELOG.md, README.md, dist/kg-qol v1.12.36.zip
+Result: Built 1.12.36 (40 files, 1.12.35 layout plus the new script). 76 tests pass (7 new). preCreateTile/preUpdateTile center the anchor on a mirrored axis when a flip saves (keeps Mass Edit's frame center); canvasReady (active GM) converts old flipped tiles keeping the image where it is drawn, with a notification. World setting tileMirrorFix (default on, reload, v14 only). Tested in kg-scratch with Mass Edit's own MassTransformer: H flip, unflip, rotated H, V flip and a tile created mirrored all end with frame = image in place; with the hooks off the bug reproduced (anchor 1, image +1 width), and a scene reload converted it with the image unmoved. Test scene deleted. Copied to local Data/modules. Committed at the user's request in two commits on main: 05c9304 (the uncommitted 1.12.34 and 1.12.35 work from 2026-12-14) then this 1.12.36 commit. Not pushed.
+Left: Install on live. Live Jacques and pierre-jackson-hair tiles on "The Rat" convert when the GM loads that scene.
+
 ## 2026-12-14 12:10 | Claude | done
 Task: Epic group roll (Flash, leader with help): the leader can pass the lead; the next in line by bonus leads. 1.12.35.
 Files: scripts/flash-epic.mjs, styles/flash-epic.css, tests/flash-epic.test.mjs, module.json, CHANGELOG.md, README.md, dist/kg-qol v1.12.35.zip

@@ -1,5 +1,11 @@
 # KG QoL changelog
 
+## 1.12.36
+
+- Mirrored tiles on Foundry v14 keep their frame on the image. v14 draws a mirrored tile's frame (outline and grab area) and its image apart unless the anchor is centered. Mass Edit's H/V flip (Baileywiki Scenescapes) set the anchor to the far edge, so the image jumped one tile-width away from its frame. Flips are now saved with a centered anchor, so the tile flips in place with the frame on it.
+- Tiles already flipped the old way are lined up when a scene loads (active GM only): the image stays exactly where it is and the frame moves onto it. A notification says how many were fixed.
+- World setting "Keep mirrored tile frames on the image" (default on) turns both off.
+
 ## 1.12.35
 
 - Epic group rolls from Flash (Leader with help): the leader's card has a Pass lead button for the actor's owner and the GM. The next best bonus leads instead, and the one who passed rolls as a helper. The chat card scores the new leader. Useful when the best bonus rolls at disadvantage, such as Renwick in sunlight.

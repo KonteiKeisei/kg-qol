@@ -18,6 +18,14 @@ In a Tidy 5e Quadrone character sheet, open **Character > Character Traits** and
 
 Tidy hover roll details use the current roll fields on dnd5e 6 and the original fields on older systems, without reading deprecated compatibility getters.
 
+## Mirrored tiles keep their frame on the image (Foundry v14)
+
+In v14 a mirrored tile's frame (the outline you grab) and its image only line up when the tile's anchor is centered. Mass Edit's **H** / **V** flip, used by Baileywiki Scenescapes, moves the anchor to the far edge instead, so the image jumps one tile-width away from its frame and you have to grab empty space to move it.
+
+KG QoL saves every flip with a centered anchor, so the tile flips in place with its frame on it. When a scene loads, the active GM's client also lines up tiles that were flipped the old way: each image stays exactly where it is and only the frame moves onto it, with a notification saying how many tiles were fixed. Mass Edit's files are not changed.
+
+Turn it off in **Configure Settings > KG QoL > Keep mirrored tile frames on the image** (world setting, reload).
+
 ## Tidy 5e vehicle sheet saves again
 
 From 13.8.0, Tidy 5e's Quadrone vehicle sheet throws `_onChangeInputDelta is not a function` when you edit currency, so nothing is saved. This module sends those edits to the handler Tidy's other sheets use, so plain values and math such as `+1000` or `-50` both work. Crew quantities still use Tidy's own code. Tidy's files are not changed, and the fix turns itself off once Tidy no longer has the bug. There is no setting.
