@@ -26,6 +26,16 @@ KG QoL saves every flip with a centered anchor, so the tile flips in place with 
 
 Turn it off in **Configure Settings > KG QoL > Keep mirrored tile frames on the image** (world setting, reload).
 
+## Item Piles: dollars and cents
+
+In a world where Platinum, Gold, Electrum, Silver and Copper stand for dollars, quarters, dimes, nickels and pennies, Item Piles shops, buy windows and chat cards show prices like **$3** and **75¢**. Item Piles is not edited, so you can update it normally.
+
+- Needs **Item Piles: D&D 5e** turned on (version 1.2.0 needs Item Piles 3.4.0 or newer). Without it Item Piles reads 3 quarters as 3 pennies, and the GM gets a warning.
+- In Item Piles' currency settings the labels read dol, qtr, dime, nkl and penny. Leave them that way: Item Piles reads them back when it moves coins.
+- When you type an amount for Item Piles, such as in a loot table, use those labels: `2 dol 3 qtr`, not `$2.75`.
+
+Turn it off in **Configure Settings > KG QoL > Item Piles: dollars and cents** (world setting, reload).
+
 ## Tidy 5e vehicle sheet saves again
 
 From 13.8.0, Tidy 5e's Quadrone vehicle sheet throws `_onChangeInputDelta is not a function` when you edit currency, so nothing is saved. This module sends those edits to the handler Tidy's other sheets use, so plain values and math such as `+1000` or `-50` both work. Crew quantities still use Tidy's own code. Tidy's files are not changed, and the fix turns itself off once Tidy no longer has the bug. There is no setting.

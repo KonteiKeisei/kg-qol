@@ -1,5 +1,13 @@
 # KG QoL changelog
 
+## 1.12.37
+
+- Item Piles shows US money as dollars and cents ($1.25, 75¢) in shops, buy windows and chat cards, for worlds whose five coins are worth 100, 25, 10, 5 and 1. Item Piles itself is not edited, so its updates don't undo this. Worlds with D&D coins look the same as before.
+- Keeps those coins set up correctly: Pennies as the primary coin, the right rates, and a plain label for each coin (dol, qtr, dime, nkl, penny) that Item Piles can read back. The list it replaces is written to the console.
+- An Item Piles update can no longer replace a world's own currencies with PP/GP/EP/SP/CP.
+- The GM gets a warning when "Item Piles: D&D 5e" is off, since shop prices are wrong without it, and it says why it is off.
+- World setting "Item Piles: dollars and cents" (default on, reload) turns all of this off.
+
 ## 1.12.36
 
 - Mirrored tiles on Foundry v14 keep their frame on the image. v14 draws a mirrored tile's frame (outline and grab area) and its image apart unless the anchor is centered. Mass Edit's H/V flip (Baileywiki Scenescapes) set the anchor to the far edge, so the image jumped one tile-width away from its frame. Flips are now saved with a centered anchor, so the tile flips in place with the frame on it.

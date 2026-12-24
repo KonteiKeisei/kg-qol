@@ -3,6 +3,12 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-21 00:04 | Claude | done
+Task: Item Piles dollars and cents without editing Item Piles: display conversion, currency reset guard, companion-off warning. 1.12.37.
+Files: scripts/item-piles-money.mjs (new), tests/item-piles-money.test.mjs (new), module.json, CHANGELOG.md, README.md, dist
+Result: Built 1.12.37 (41 files, 1.12.36 layout plus the new script). 82 tests pass (6 new). Tested in an isolated Foundry 14.371 / dnd5e 6.1.1 with official Item Piles 3.4.0 and itempilesdnd5e 1.2.0: shop, buy window, chat card, loot table, coin edit, exact transfer, currency reset guard from 1.0.9, companion-off warning, D&D coins unchanged. Stock bug, not ours: API.transferCurrencies without exact throws in 3.4.0. Not copied to local Data/modules. No commit.
+Left: Install on live with official Item Piles 3.4.0. Not tested: a second client logged in as a player, KG Pile Sheets' own windows, selling.
+
 ## 2026-12-20 | Claude | done
 Task: v14 mirrored tiles: frame beside the image after Mass Edit's H flip (anchor 0 -> 1 with scaleX -1). Convert old flipped tiles on scene load, fix H flips as they save. 1.12.36.
 Files: scripts/tile-mirror-fix.mjs (new), tests/tile-mirror-fix.test.mjs (new), module.json, CHANGELOG.md, README.md, dist/kg-qol v1.12.36.zip
