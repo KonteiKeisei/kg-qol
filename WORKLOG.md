@@ -6,7 +6,7 @@ Read this before you edit. Add an entry before you start, and update it when you
 ## 2026-12-24 00:55 | Claude | done
 Task: Flash bar: Alt+click a PC riding in a party token goes to the party token. Also the new release rules (V14, Changelogger). 1.12.38.
 Files: scripts/flash-level.mjs, scripts/flash-movement.mjs, scripts/main.mjs, tests/flash-level.test.mjs, tests/release-notes.test.mjs (new), tools/ (new), module.json, CHANGELOG.md, README.md, dist
-Result: Built 1.12.38 (42 files: 1.12.37 plus release_notes.txt). 87 tests pass (5 new). A portrait with no token of its own falls back to the party token holding that actor, KG parties first, retired ones never. module.json minimum is 14; main.mjs registers with 3DS:ATLAS at setup; tools/release.mjs builds the zip and stops without a CHANGELOG entry or if the zip exists. Not copied to local Data/modules. Committed with 1.12.37 at the user's request, one commit each. Not pushed.
+Result: Built 1.12.38 (42 files: 1.12.37 plus release_notes.txt). 87 tests pass (5 new). A portrait with no token of its own falls back to the party token holding that actor, KG parties first, retired ones never. module.json minimum is 14; main.mjs registers with 3DS:ATLAS at setup; tools/release.mjs builds the zip and stops without a CHANGELOG entry or if the zip exists. Not copied to local Data/modules. Committed with 1.12.37 at the user's request, one commit each. Pushed (25ee070) and released on GitHub as v1.12.38.
 Left: Not tried in Foundry. Install on live.
 
 ## 2026-12-21 00:04 | Claude | done
