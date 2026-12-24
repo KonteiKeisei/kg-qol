@@ -15,3 +15,8 @@ test("the current version has notes for Changelogger", () => {
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   assert.ok(releaseNotes(read("CHANGELOG.md"), JSON.parse(read("module.json")).version));
 });
+
+test("module.json's download link is this version's zip", () => {
+  const { version, download } = JSON.parse(readFileSync(new URL("../module.json", import.meta.url), "utf8"));
+  assert.ok(download.endsWith(`/v${version}/kg-qol.v${version}.zip`));
+});

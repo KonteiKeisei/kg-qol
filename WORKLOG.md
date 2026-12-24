@@ -3,6 +3,12 @@
 Shared between Claude Code and Codex. Newest entry at the top.
 Read this before you edit. Add an entry before you start, and update it when you finish.
 
+## 2026-12-24 01:08 | Claude | done
+Task: Make the GitHub repo public at the user's request, with install links and a note that KG QoL is for Keisei Gaming games. 1.12.39.
+Files: module.json, README.md, CHANGELOG.md, tools/release.mjs, tests/release-notes.test.mjs, dist
+Result: Built 1.12.39 (42 files). 88 tests pass. module.json has url, manifest and download; the release tool stops if download does not match the version. Repo made public and v1.12.39 released on GitHub (the commit tagged v1.12.39).
+Left: Install on live by Manifest URL. Alt+click to the party token (1.12.38) is not tried in Foundry.
+
 ## 2026-12-24 00:55 | Claude | done
 Task: Flash bar: Alt+click a PC riding in a party token goes to the party token. Also the new release rules (V14, Changelogger). 1.12.38.
 Files: scripts/flash-level.mjs, scripts/flash-movement.mjs, scripts/main.mjs, tests/flash-level.test.mjs, tests/release-notes.test.mjs (new), tools/ (new), module.json, CHANGELOG.md, README.md, dist

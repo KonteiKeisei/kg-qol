@@ -1,5 +1,9 @@
 # KG QoL
 
+> **Made for Keisei Gaming games, not for the public.** This repository is public only so Foundry can install and update the module. It changes and locks settings to suit our tables, there is no support, and anything may change without notice.
+
+To install, paste this into Foundry's **Install Module > Manifest URL**: `https://github.com/KonteiKeisei/kg-qol/releases/latest/download/module.json`
+
 Small quality of life fixes for Foundry VTT v14.
 
 ## Guided Active Effect changes

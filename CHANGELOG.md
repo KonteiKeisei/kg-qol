@@ -1,5 +1,10 @@
 # KG QoL changelog
 
+## 1.12.39
+
+- KG QoL can be installed from its Manifest URL, and Foundry's update check finds new versions.
+- The module's description and readme say it is made for Keisei Gaming games, not for the public.
+
 ## 1.12.38
 
 - Flash Token Bar 5e: Alt+click someone who has no token of their own because they ride in a party token, and you go to the party token. This works on the PCs tab and the Group tab, in KG Realms and KG Cities worlds.
