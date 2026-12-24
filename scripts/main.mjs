@@ -2,6 +2,15 @@ import { leaderResult, bestModifier, leaderRequests, rowTotal } from "./group-le
 
 const MODULE_ID = "kg-qol";
 
+// 3DS:ATLAS's Changelogger shows release_notes.txt after an update, for modules registered with it.
+Hooks.once("setup", () => {
+  try {
+    game.modules.get("3ds-atlas")?.api?.register?.(MODULE_ID, { title: "KG QoL", github: "KonteiKeisei/kg-qol" });
+  } catch (err) {
+    console.warn(`${MODULE_ID} | Changelogger`, err);
+  }
+});
+
 // Token effect icons are sized from the grid, not the token. On a 0.1 x 0.1
 // token each icon ends up wider than the token itself. After everything else has
 // laid the icons out (core Foundry, or Custom D&D 5e's radial ring), shrink them

@@ -1,5 +1,11 @@
 # KG QoL changelog
 
+## 1.12.38
+
+- Flash Token Bar 5e: Alt+click someone who has no token of their own because they ride in a party token, and you go to the party token. This works on the PCs tab and the Group tab, in KG Realms and KG Cities worlds.
+- Update notes now open in 3DS:ATLAS's Changelogger, when that module is active.
+- Needs Foundry 14.
+
 ## 1.12.37
 
 - Item Piles shows US money as dollars and cents ($1.25, 75¢) in shops, buy windows and chat cards, for worlds whose five coins are worth 100, 25, 10, 5 and 1. Item Piles itself is not edited, so its updates don't undo this. Worlds with D&D coins look the same as before.

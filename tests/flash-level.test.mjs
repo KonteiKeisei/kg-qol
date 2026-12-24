@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-globalThis.Hooks = { on: () => {}, once: () => {} };
-globalThis.game = { release: { generation: 14 }, modules: new Map([["flash-rolls-5e", { active: true }]]) };
+let init;
+globalThis.Hooks = { on: () => {}, once: (name, fn) => { if (name === "init") init = fn; } };
+globalThis.game = { user: { isGM: true }, release: { generation: 14 }, modules: new Map([["flash-rolls-5e", { active: true }]]) };
 
 const views = [];
 const pans = [];
@@ -18,7 +19,7 @@ globalThis.canvas = {
   animatePan: (o) => pans.push(o)
 };
 
-const { goToToken } = await import("../scripts/flash-level.mjs");
+const { goToToken, partyTokenOf } = await import("../scripts/flash-level.mjs");
 
 const token = (id, level) => {
   const t = { id, controlled: false, destroyed: false, center: { x: 1, y: 2 }, document: { _source: { level } } };
@@ -72,4 +73,61 @@ test("loading canvas or no token: nothing", () => {
   assert.equal(goToToken(token("a", "upper")), false);
   canvas.loading = false;
   assert.equal(goToToken(null), false);
+});
+
+/* ---- people riding in a party token ---- */
+
+const group = (id, members, { flags = {}, hidden = false, level = "ground" } = {}) => {
+  const t = token(id, level);
+  t.actor = { id: `actor-${id}`, type: "group", flags, system: { members: members.map((m) => ({ actor: { id: m } })) } };
+  t.document.hidden = hidden;
+  return t;
+};
+const kg = (party = {}) => ({ "kg-cities": { party: { number: 1, ...party } } });
+
+test("the party token someone rides in: a KG party first, retired ones never", () => {
+  reset();
+  const plain = group("plain", ["bo"]), party = group("party", ["bo", "pj"], { flags: kg() }), old = group("old", ["sean"], { flags: kg({ retired: true }) });
+  canvas.tokens.placeables = [plain, old, party];
+  assert.equal(partyTokenOf("bo"), party);
+  assert.equal(partyTokenOf("sean"), null);
+  assert.equal(partyTokenOf("nobody"), null);
+  canvas.tokens.placeables = [plain];
+  assert.equal(partyTokenOf("bo"), plain);
+});
+
+test("a hidden party token is only found for the GM", () => {
+  reset();
+  const party = group("party", ["bo"], { flags: { "kg-realms": { party: {} } }, hidden: true });
+  canvas.tokens.placeables = [party];
+  assert.equal(partyTokenOf("bo"), party);
+  game.user.isGM = false;
+  assert.equal(partyTokenOf("bo"), null);
+  game.user.isGM = true;
+});
+
+test("Alt+click: their own token first, else the party token, else left to Flash", () => {
+  reset();
+  let handler, on = true;
+  globalThis.document = { addEventListener: (_name, fn) => { handler = fn; } };
+  game.settings = { get: () => on };
+  init();
+  const click = (actorId, altKey = true) => {
+    const row = { dataset: { actorId }, closest: () => ({}) };
+    const event = { altKey, button: 0, shiftKey: false, stopped: false, preventDefault() {}, stopImmediatePropagation() { this.stopped = true; },
+      target: { closest: (s) => (s === ".actor.drag-wrapper" ? row : null) } };
+    handler(event);
+    return event.stopped;
+  };
+  const party = group("party", ["bo", "pj"], { flags: kg() }), own = token("own", "ground");
+  own.actor = { id: "pj", type: "character" };
+  canvas.tokens.placeables = [party, own];
+  assert.equal(click("bo"), true);
+  assert.deepEqual(controlled.map((t) => t.id), ["party"]);
+  assert.equal(click("pj"), true);
+  assert.deepEqual(controlled.map((t) => t.id), ["own"]);
+  assert.equal(click("nobody"), false);
+  assert.equal(click("bo", false), false);
+  on = false;
+  assert.equal(click("bo"), false);
 });

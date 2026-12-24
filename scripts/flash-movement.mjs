@@ -131,7 +131,7 @@ Hooks.once("init", () => {
   });
   game.settings.register(MODULE_ID, "flashClickPans", {
     name: "Flash Token Bar: Alt+click goes to the token",
-    hint: "Alt+click a portrait on Flash Token Bar 5e's bar to go to that token: on another level, that level comes into view with the token selected and centred; on this level, the map pans to it. A plain click only picks; double-click opens the sheet (Flash's own).",
+    hint: "Alt+click a portrait on Flash Token Bar 5e's bar to go to that token: on another level, that level comes into view with the token selected and centred; on this level, the map pans to it. Someone riding in a party token goes to the party token. A plain click only picks; double-click opens the sheet (Flash's own).",
     scope: "client", config: true, type: Boolean, default: true
   });
   game.settings.register(MODULE_ID, "flashOnePick", {

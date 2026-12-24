@@ -1,6 +1,6 @@
 # KG QoL
 
-Small quality of life fixes for Foundry VTT v13 (they also load on v14).
+Small quality of life fixes for Foundry VTT v14.
 
 ## Guided Active Effect changes
 
@@ -159,7 +159,7 @@ The chat card styling (dark chat cards, calmer roll colors, result-colored borde
 From Keisei Companion (1.11.0). With Flash Token Bar 5e active:
 
 - **Movement buttons** (GM): a small rail beside Flash's bar with Free movement, No movement and Combat turn only. With Monk's TokenBar active they set Monk's own movement, so there is one movement rule whichever bar you use. Without Monk's, KG QoL stops players' tokens itself (the GM always can move), switches to Combat turn when combat starts, and back to **Movement after combat** when it ends. Turn the rail off in **Configure Settings > KG QoL > Flash Token Bar: movement buttons**.
-- **Alt+click goes to the token** (per player, 1.12.24): Alt+click a portrait to go to that token. On another level (Foundry 14) that level comes into view with the token selected and centred; on this level the map pans to it. Alt+Shift+click keeps the other picks. A plain click only picks; double-click opens the sheet (Flash's own).
+- **Alt+click goes to the token** (per player, 1.12.24): Alt+click a portrait to go to that token. On another level (Foundry 14) that level comes into view with the token selected and centred; on this level the map pans to it. Alt+Shift+click keeps the other picks. Someone riding in a party token, with no token of their own, goes to the party token (1.12.38). A plain click only picks; double-click opens the sheet (Flash's own).
 - **One pick at a time** (per player): a plain click on a portrait picks only that one; shift-click adds.
 - **Bar fits, with a pull tab** (1.12.23 to 1.12.24, per player): Flash scrolled its horizontal bar past 40% of the window width and its vertical list past 60% of the window height, so 6 or 7 tokens already scrolled. The bar now fits its tokens, and the tab in the bar's lower right corner sizes it by dragging: the width of the horizontal bar, the height of the vertical list. The tab follows the pointer whether the bar floats, is centred or is docked. Double-click the tab to fit the tokens again.
 ## Flash Token Bar 5e: trimmed to what the table uses
